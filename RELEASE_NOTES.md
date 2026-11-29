@@ -1,3 +1,5 @@
+# Rlease v2029.11.9 
+Fixed some entities. 
 # Release Notes: v2026.11.5
 
 ## Dyness Aquavolt Modbus - Home Assistant Integration

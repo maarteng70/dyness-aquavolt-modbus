@@ -4,6 +4,64 @@ Newest release first.
 
 ---
 
+## v2026.11.11 — Read-only interlock and battery priority control
+
+*Prepared release — tag `v2026.11.11` (or `v2026.11.11-pr.1` pre-release).*
+
+### Added
+- **Read-only interlock** — `switch.<prefix>_read_only_mode`. While it is on,
+  every Modbus write is refused: numbers, selects, switches and buttons raise a
+  `HomeAssistantError` that names the entity, and `async_write_value` refuses as
+  a second line of defence before anything reaches the gateway. Reads keep
+  working, so all sensors stay live.
+  The switch holds local state (no register), so it stays available when the
+  inverter is offline and can **always** be switched off again — it cannot lock
+  the integration out. Default off, restored across restarts.
+
+### Fixed
+- **Registers the firmware does not implement are no longer created as
+  entities.** `sensor.*_battery_total_current` (2025) and
+  `sensor.*_cycle_times` (2026) are gone, and the `25xxx` configuration block
+  (`router_ssid_RO`, `router_password_RO`, `router_encryption_RO`,
+  `manufacturer_RO`, `port_number_1`, `modbus_address`, `modbus_baud_rate`) is
+  removed — that removal was announced in 11.10 but was **not** part of that
+  build.
+  All of them time out on Aquavolt firmware `17.0.269-10.238` (2025 is absent
+  from every dump), which produced “Failed to read register 25100/25127/25132”
+  on every poll. Their definitions are kept **commented out** in `dyness.yaml`
+  as documentation and indexed in the `MISSING` block, so a disabled entity can
+  no longer be switched back on and start failing again.
+- **Unknown firmware-version modes are logged once**, not on every poll, and the
+  message now says that `sensor.py` and `dyness.yaml` come from different
+  releases.
+- **`EMS Power Set` is now 0…980 W** (`uint16`, step 50) instead of −980…980 W
+  (`int16`). Register 27512 is U16 `[0–60000]` in protocol V1.15: direction
+  comes from `EMS Power Mode` (Charge-BAT / Discharge-BAT), never from the sign,
+  so negative values were never valid and were sent as two's complement.
+
+### Breaking
+- Removed entities — delete the now-unavailable entries:
+  `sensor.*_battery_total_current`, `sensor.*_cycle_times`,
+  `sensor.*_router_ssid_ro`, `sensor.*_router_password_ro`,
+  `sensor.*_router_encryption_ro`, `sensor.*_manufacturer_ro`,
+  `number.*_port_number_1`, `number.*_modbus_address`,
+  `number.*_modbus_baud_rate`.
+
+### Docs
+- Companion Home Battery Control package (`other-batteries/Dyness-Aquavolt/` in
+  the HBC repository): charge, discharge and idle now drive **`Operation Mode`
+  (25243) = `battery_priority`** together with `EMS Power Mode` —
+  `charge_bat` / `discharge_bat` / `conserve` — instead of `battery_standby`
+  for idle. The setpoint is clamped by `rated_power` (register 1) at runtime.
+
+### Testing
+- 112 tests pass (was 81). 31 new tests cover the read-only interlock (it
+  refuses writes, it can always be switched off, every write path checks it) and
+  the commented-out registers (not defined, still documented, no orphan
+  translations).
+
+---
+
 ## v2026.11.10 — TOU settings and power cap
 
 *Prepared release — tag `v2026.11.10` (or `v2026.11.10-pr.1` pre-release).*

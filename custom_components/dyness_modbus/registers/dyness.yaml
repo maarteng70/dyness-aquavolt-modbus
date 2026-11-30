@@ -1,12 +1,28 @@
 MISSING:
+  # Documented in Dyness protocol v1.15 but never implemented on Aquavolt
+  # firmware 17.0.269-10.238. Nothing here is polled.
+  #
+  # Registers that DO have a protocol definition but time out on this device
+  # are not listed here: they are kept as commented-out YAML blocks in their
+  # own section (search for "NOT IMPLEMENTED ON AQUAVOLT FIRMWARE"), so the
+  # protocol definition stays available as documentation:
+  #   sensor  25000 router_ssid_RO         (read timeout)
+  #   sensor  25024 router_password_RO     (read timeout)
+  #   sensor  25064 router_encryption_RO   (read timeout)
+  #   sensor  25128 manufacturer_RO        (read timeout; use reg 35)
+  #   sensor   2025 battery_total_current  (absent from every dump)
+  #   sensor   2026 cycle_times            (read timeout)
+  #   number  25100 port_number_1          (read timeout)
+  #   number  25127 modbus_address         (read timeout)
+  #   number  25132 modbus_baud_rate       (read timeout)
   sensor:
   - sn_code
   - software_version
-binary:
+  binary:
   - discharge_limit_mode
-select:
+  select:
   - grid_standard
-number:
+  number:
   - charging_cutoff_capacity
   - discharging_cutoff_capacity
 SENSOR_DEFINITIONS:
@@ -1006,63 +1022,38 @@ SENSOR_DEFINITIONS:
     precision: 1
     scan_interval: medium
     description: Battery Total Voltage
-  battery_total_current:
-    register: 2025
-    scale: 0.1
-    unit: A
-    device_class: current
-    state_class: measurement
-    enabled_by_default: false
-    data_type: uint16
-    precision: 1
-    scan_interval: medium
-    description: Battery Total Current
-  cycle_times:
-    register: 2026
-    data_type: uint16
-    icon: mdi:counter
-    state_class: total_increasing
-    category: diagnostic
-    enabled_by_default: false
-    precision: 0
-    scan_interval: low
-    description: Cycle Times
-  router_ssid_RO:
-    register: 25000
-    count: 20
-    data_type: char
-    category: diagnostic
-    enabled_by_default: false
-    icon: mdi:router
-    scan_interval: low
-    description: Router SSID (RO)
-  router_password_RO:
-    register: 25024
-    count: 20
-    data_type: char
-    category: diagnostic
-    enabled_by_default: false
-    icon: mdi:router
-    scan_interval: low
-    description: Router Password (RO)
-  router_encryption_RO:
-    register: 25064
-    count: 1
-    data_type: char
-    category: diagnostic
-    enabled_by_default: false
-    icon: mdi:router
-    scan_interval: low
-    description: Router Encryption (RO)
-  manufacturer_RO:
-    register: 25128
-    count: 4
-    data_type: char
-    category: diagnostic
-    enabled_by_default: false
-    icon: mdi:router
-    scan_interval: low
-    description: Manufacturer (RO)
+  # ---------------------------------------------------------------------
+  # NOT IMPLEMENTED ON AQUAVOLT FIRMWARE 17.0.269-10.238
+  #
+  # These registers are documented in Dyness protocol v1.15 but the device
+  # does not answer them, so they are kept COMMENTED OUT as documentation
+  # instead of being created as disabled entities. Re-enabling any of them
+  # makes every poll time out (see mydevice/modbus_dump_20261128_115854.txt:
+  # "Summary: 275 successful, 8 failed").
+  #
+  # battery_total_current:                # 2025: absent from every dump
+  #   register: 2025
+  #   scale: 0.1
+  #   unit: A
+  #   device_class: current
+  #   state_class: measurement
+  #   enabled_by_default: false
+  #   data_type: uint16
+  #   precision: 1
+  #   scan_interval: medium
+  #   description: Battery Total Current
+  #
+  # cycle_times:                          # 2026: read timeout on every dump
+  #   register: 2026
+  #   data_type: uint16
+  #   icon: mdi:counter
+  #   state_class: total_increasing
+  #   category: diagnostic
+  #   enabled_by_default: false
+  #   precision: 0
+  #   scan_interval: low
+  #   description: Cycle Times
+  # ---------------------------------------------------------------------
   dsp_svn_version:
     register: 18
     data_type: uint16
@@ -1079,6 +1070,58 @@ SENSOR_DEFINITIONS:
     icon: mdi:chip
     scan_interval: low
     description: ARM SVN version
+
+  # ---------------------------------------------------------------------
+  # NOT IMPLEMENTED ON AQUAVOLT FIRMWARE 17.0.269-10.238
+  #
+  # The whole 25xxx configuration block reads time out on this firmware
+  # (25000, 25024, 25064, 25100, 25127, 25128, 25132 all fail in
+  # mydevice/modbus_dump_20261128_115854.txt). Kept COMMENTED OUT as
+  # documentation rather than created as disabled entities, because a
+  # disabled entity can still be switched on in the UI - and then every
+  # poll fails with "Failed to read register 25100 (0x620C) after 3
+  # attempts".
+  #
+  # router_ssid_RO:                       # 25000: read timeout
+  #   register: 25000
+  #   count: 20
+  #   data_type: char
+  #   category: diagnostic
+  #   enabled_by_default: false
+  #   # EXPERIMENTAL: Register timed out in testing
+  #   icon: "mdi:router"
+  #   scan_interval: low
+  #
+  # router_password_RO:                   # 25024: read timeout
+  #   register: 25024
+  #   count: 20
+  #   data_type: char
+  #   category: diagnostic
+  #   enabled_by_default: false
+  #   # EXPERIMENTAL: Register timed out in testing
+  #   icon: "mdi:router"
+  #   scan_interval: low
+  #
+  # router_encryption_RO:                 # 25064: read timeout
+  #   register: 25064
+  #   count: 1
+  #   data_type: char
+  #   category: diagnostic
+  #   enabled_by_default: false
+  #   # EXPERIMENTAL: Register timed out in testing
+  #   icon: "mdi:router"
+  #   scan_interval: low
+  #
+  # manufacturer_RO:                      # 25128: read timeout
+  #   register: 25128                    # (sensor.<prefix>_manufacture, reg 35,
+  #   count: 4                           #  is the working alternative)
+  #   data_type: char
+  #   category: diagnostic
+  #   enabled_by_default: false
+  #   # EXPERIMENTAL: Register timed out in testing
+  #   icon: "mdi:router"
+  #   scan_interval: low
+  # ---------------------------------------------------------------------
 
 BINARY_SENSOR_DEFINITIONS:
   bms_comm_ok:
@@ -1150,6 +1193,14 @@ SWITCH_DEFINITIONS:
     scan_interval: high
     icon: mdi:home-power-outline
     description: Backup Function
+  # Local guard: not backed by a Modbus register. While ON, every write in
+  # this integration is refused (numbers, selects, switches, buttons), so a
+  # mistaken HBC/automation cannot command the battery.
+  read_only_mode:
+    local: true
+    enabled_by_default: true
+    icon: mdi:lock-outline
+    description: Read-only mode - blocks all Modbus writes while on
 NUMBER_DEFINITIONS:
   max_charge_current:
     register: 25353
@@ -1191,12 +1242,12 @@ NUMBER_DEFINITIONS:
     register: 27512
     enabled_by_default: true
     icon: mdi:battery-charging-outline
-    min: -980
+    min: 0
     max: 980
     step: 50
     unit: W
     scale: 1
-    data_type: int16
+    data_type: uint16
     scan_interval: high
     description: EMS Power Set
   tou_start_time_1:
@@ -1427,43 +1478,56 @@ NUMBER_DEFINITIONS:
     data_type: uint16
     scan_interval: low
     description: How long the EMS power mode stays active (0 = permanent)
-  port_number_1:
-    register: 25100
-    enabled_by_default: false
-    icon: mdi:router
-    min: 1
-    max: 65535
-    step: 1
-    unit: ''
-    scale: 1
-    data_type: uint16
-    scan_interval: low
-    description: Port Number 1
-  modbus_address:
-    register: 25127
-    enabled_by_default: false
-    icon: mdi:router
-    min: 1
-    max: 247
-    step: 1
-    unit: ''
-    scale: 1
-    data_type: uint16
-    scan_interval: low
-    description: Modbus Address
-  modbus_baud_rate:
-    register: 25132
-    count: 2
-    enabled_by_default: false
-    icon: mdi:router
-    min: 9600
-    max: 115200
-    step: 1
-    unit: baud
-    scale: 1
-    data_type: uint32
-    scan_interval: low
-    description: Modbus Baud Rate
+
+  # ---------------------------------------------------------------------
+  # NOT IMPLEMENTED ON AQUAVOLT FIRMWARE 17.0.269-10.238
+  #
+  # The 25xxx Modbus/network configuration block reads time out on this
+  # firmware. Kept COMMENTED OUT as documentation instead of disabled
+  # entities: a disabled entity can be re-enabled in the UI, after which
+  # every poll fails ("Failed to read register 25127 (0x6227) ...").
+  #
+  # port_number_1:                        # 25100: read timeout
+  #   register: 25100
+  #   enabled_by_default: false
+  #   # EXPERIMENTAL: Register timed out in testing
+  #   icon: "mdi:router"
+  #   min: 1
+  #   max: 65535
+  #   step: 1
+  #   unit: ""
+  #   scale: 1
+  #   data_type: uint16
+  #   scan_interval: low
+  #
+  # modbus_address:                       # 25127: read timeout
+  #   register: 25127
+  #   enabled_by_default: false
+  #   # EXPERIMENTAL: Register timed out in testing
+  #   icon: "mdi:router"
+  #   min: 1
+  #   max: 247
+  #   step: 1
+  #   unit: ""
+  #   scale: 1
+  #   data_type: uint16
+  #   scan_interval: low
+  #
+  # modbus_baud_rate:                     # 25132: read timeout
+  #   register: 25132
+  #   count: 2
+  #   enabled_by_default: false
+  #   # EXPERIMENTAL: Register timed out in testing
+  #   icon: "mdi:router"
+  #   min: 9600
+  #   max: 115200
+  #   step: 1
+  #   unit: "baud"
+  #   scale: 1
+  #   data_type: uint32
+  #   scan_interval: low
+  # ---------------------------------------------------------------------
+
 BUTTON_DEFINITIONS:
   reset_inverter:
     register: 25220

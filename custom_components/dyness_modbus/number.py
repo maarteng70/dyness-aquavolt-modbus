@@ -7,6 +7,7 @@ import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.components.number import NumberEntity
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -69,6 +70,9 @@ class DynessNumber(CoordinatorEntity, NumberEntity):
         return raw_value * self._scale if raw_value is not None else None
 
     async def async_set_native_value(self, value: float) -> None:
+        refusal = self.coordinator.read_only_guard.refuse(f"number '{self._key}'")
+        if refusal:
+            raise HomeAssistantError(refusal)
         raw_value = int(value / self._scale)
         if not isinstance(self.coordinator.data, dict):
             self.coordinator.data = {}

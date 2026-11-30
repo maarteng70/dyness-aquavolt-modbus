@@ -274,12 +274,6 @@
       "battery_total_voltage": {
         "name": "Battery Total Voltage"
       },
-      "battery_total_current": {
-        "name": "Battery Total Current"
-      },
-      "cycle_times": {
-        "name": "Cycle Times"
-      },
       "internal_temperature": {
         "name": "Internal Temperature"
       },
@@ -356,18 +350,6 @@
       "batt_discharge_curr_max_RO": {
         "name": "Battery Discharge Current Max (RO)"
       },
-      "router_ssid_RO": {
-        "name": "Router SSID (RO)"
-      },
-      "router_password_RO": {
-        "name": "Router Password (RO)"
-      },
-      "router_encryption_RO": {
-        "name": "Router Encryption (RO)"
-      },
-      "manufacturer_RO": {
-        "name": "Manufacturer (RO)"
-      },
       "dsp_svn_version": {
         "name": "DSP SVN Version"
       },
@@ -443,6 +425,9 @@
     "switch": {
       "backup_function": {
         "name": "Backup Function"
+      },
+      "read_only_mode": {
+        "name": "Read-only Mode"
       }
     },
     "number": {
@@ -457,15 +442,6 @@
       },
       "ems_power_set": {
         "name": "EMS Power Set"
-      },
-      "port_number_1": {
-        "name": "Port Number 1"
-      },
-      "modbus_address": {
-        "name": "Modbus Address"
-      },
-      "modbus_baud_rate": {
-        "name": "Modbus Baud Rate"
       },
       "tou_start_time_1": {
         "name": "TOU Slot 1 Start Time (HHMM)"

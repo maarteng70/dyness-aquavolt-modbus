@@ -27,6 +27,9 @@ This is a custom HACS-compatible/Marketplace integration for Dyness Aquavolt bat
 - Utility P1 measure point (grid supply side) monitoring (when running a power mode that collects it) 
 - Diagnostic entities for communication health, firmware version, and BMS status
 - Switches for backup function control
+- **Read-only mode switch** - blocks every Modbus write (numbers, selects,
+  switches, buttons) while on; sensors keep updating. Local state, so it can
+  always be switched off again, even while it is blocking
 - Adjustable charge/discharge current and charge-to-SOC limits
 - EMS power mode control
 - Calculated sensors: round-trip efficiency, stored energy, cycle count
@@ -103,5 +106,14 @@ The **Utility P1** measure point (registers 266-278) remains named "Utility P1" 
 - Scaling: real value = raw value / Mult (e.g., voltage with Mult 10 means raw 2305 = 230.5 V)
 - `battery_total_voltage` (reg 2024) is marked **experimental** — it reports Volts only, not kWh capacity. The `stored_energy` calculated sensor using it is approximate.
 - `battery_cycle_count_calc` now uses only discharge energy (no capacity reference).
+- **Not implemented on Aquavolt firmware `17.0.269-10.238`**: registers `2025`,
+  `2026`, `25000`, `25024`, `25064`, `25100`, `25127`, `25128`, `25132` time out
+  or are absent. Their definitions are kept **commented out** in `dyness.yaml`
+  as documentation and no entities are created. If you upgraded from an older
+  build, delete their now-unavailable entities:
+  `sensor.*_battery_total_current`, `sensor.*_cycle_times`,
+  `sensor.*_router_ssid_ro`, `sensor.*_router_password_ro`,
+  `sensor.*_router_encryption_ro`, `sensor.*_manufacturer_ro`,
+  `number.*_port_number_1`, `number.*_modbus_address`, `number.*_modbus_baud_rate`.
 - The integration supports Modbus TCP via RS485-to-TCP gateway you need to get such a device seperate, ew41 or lilygo comes to mind. 
 

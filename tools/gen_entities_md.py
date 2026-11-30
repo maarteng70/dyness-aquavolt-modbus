@@ -95,7 +95,12 @@ def rows_for(data: dict, translations: dict) -> list[str]:
         for register, key, definition in sorted(entries):
             name = (names.get(key) or {}).get("name", key)
             entity = f"`{platform}.{PREFIX}_{key}`"
-            reg = "computed" if section in COMPUTED_SECTIONS else str(register)
+            if definition.get("local"):
+                reg = "local"
+            elif section in COMPUTED_SECTIONS:
+                reg = "computed"
+            else:
+                reg = str(register)
             dtype = definition.get("data_type", "")
             if definition.get("count"):
                 dtype += f" x{definition['count']}"

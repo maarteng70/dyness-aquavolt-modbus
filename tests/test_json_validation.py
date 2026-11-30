@@ -86,10 +86,6 @@ def test_translation_files_have_required_structure():
         'feed_power_para_RO',
         'batt_charge_curr_max_RO',
         'batt_discharge_curr_max_RO',
-        'router_ssid_RO',
-        'router_password_RO',
-        'router_encryption_RO',
-        'manufacturer_RO',
     ]
     for key in required_ro_keys:
         assert key in sensor_t, f"Missing required RO translation key: {key}"

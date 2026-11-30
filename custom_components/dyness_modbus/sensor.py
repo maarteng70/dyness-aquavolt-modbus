@@ -17,6 +17,9 @@ from .helpers.tou import describe_schedule, schedule_label
 
 _LOGGER = logging.getLogger(__name__)
 
+# Modes already reported, so a stale install cannot flood the log.
+_UNKNOWN_VERSION_MODES: set[tuple[str, str]] = set()
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -445,5 +448,15 @@ class DynessVersionSensor(DynessCalculatedSensor):
             arm_raw = int(raw_values.get("arm", 0))
             bms_raw = int(raw_values.get("bms", 0))
             return f"V{dsp1_raw}.{dsp2_raw}.{arm_raw}.{bms_raw}"
-        _LOGGER.warning("%s unknown version mode '%s'", self._key, mode)
+        token = (self._key, str(mode))
+        if token not in _UNKNOWN_VERSION_MODES:
+            _UNKNOWN_VERSION_MODES.add(token)
+            _LOGGER.warning(
+                "%s: unknown version mode %r - sensor.py and registers/dyness.yaml "
+                "come from different releases; update the integration",
+                self._key,
+                mode,
+            )
+        else:
+            _LOGGER.debug("%s: unknown version mode %r (already reported)", self._key, mode)
         return None

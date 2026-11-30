@@ -87,12 +87,6 @@ Generated from `custom_components/dyness_modbus/registers/dyness.yaml` and
 | `sensor.<prefix>_bms_soh` | 2011 | uint16 | % | no | BMS SoH — BMS SoH |
 | `sensor.<prefix>_battery_strings` | 2012 | uint16 | pcs | no | Battery Strings — Battery Strings |
 | `sensor.<prefix>_battery_total_voltage` | 2024 | uint16 | V | no | Battery Total Voltage — Battery Total Voltage |
-| `sensor.<prefix>_battery_total_current` | 2025 | uint16 | A | no | Battery Total Current — Battery Total Current |
-| `sensor.<prefix>_cycle_times` | 2026 | uint16 |  | no | Cycle Times — Cycle Times |
-| `sensor.<prefix>_router_ssid_RO` | 25000 | char x20 |  | no | Router SSID (RO) — Router SSID (RO) |
-| `sensor.<prefix>_router_password_RO` | 25024 | char x20 |  | no | Router Password (RO) — Router Password (RO) |
-| `sensor.<prefix>_router_encryption_RO` | 25064 | char x1 |  | no | Router Encryption (RO) — Router Encryption (RO) |
-| `sensor.<prefix>_manufacturer_RO` | 25128 | char x4 |  | no | Manufacturer (RO) — Manufacturer (RO) |
 | `sensor.<prefix>_operation_mode_RO` | 25243 | uint16 |  | no | Operation Mode (RO) — Operation Mode (RO) (6 state labels) |
 | `sensor.<prefix>_batt_charge_curr_max_RO` | 25353 | uint16 | A | yes | Battery Charge Current Max (RO) — Battery Charge Current Max (RO) |
 | `sensor.<prefix>_batt_discharge_curr_max_RO` | 25355 | uint16 | A | yes | Battery Discharge Current Max (RO) — Battery Discharge Current Max (RO) |
@@ -119,18 +113,16 @@ Generated from `custom_components/dyness_modbus/registers/dyness.yaml` and
 | Entity | Register | Type | Unit | Enabled | Description |
 |---|---|---|---|---|---|
 | `switch.<prefix>_backup_function` | 25252 | uint16 |  | yes | Backup Function — Backup Function |
+| `switch.<prefix>_read_only_mode` | local |  |  | yes | Read-only Mode — Read-only mode - blocks all Modbus writes while on |
 
 ### number — writable
 
 | Entity | Register | Type | Unit | Enabled | Description |
 |---|---|---|---|---|---|
-| `number.<prefix>_port_number_1` | 25100 | uint16 |  | no | Port Number 1 — Port Number 1 (range 1…65535; step 1) |
-| `number.<prefix>_modbus_address` | 25127 | uint16 |  | no | Modbus Address — Modbus Address (range 1…247; step 1) |
-| `number.<prefix>_modbus_baud_rate` | 25132 | uint32 x2 | baud | no | Modbus Baud Rate — Modbus Baud Rate (range 9600…115200; step 1) |
 | `number.<prefix>_max_charge_current` | 25353 | uint16 | A | no | Max Charge Current — Max Charge Current (range 0…1000; step 1) |
 | `number.<prefix>_max_discharge_current` | 25355 | uint16 | A | no | Max Discharge Current — Max Discharge Current (range 0…1000; step 1) |
 | `number.<prefix>_charge_to_soc` | 25362 | uint16 | % | no | Charge to SoC — Charge to SoC (range 0…100; step 1) |
-| `number.<prefix>_ems_power_set` | 27512 | int16 | W | yes | EMS Power Set — EMS Power Set (range -980…980; step 50) |
+| `number.<prefix>_ems_power_set` | 27512 | uint16 | W | yes | EMS Power Set — EMS Power Set (range 0…980; step 50) |
 | `number.<prefix>_tou_start_time_1` | 27515 | uint16 |  | no | TOU Slot 1 Start Time (HHMM) — TOU slot 1 start time (HHMM); app=Time Slot (range 0…2359; step 1) |
 | `number.<prefix>_tou_end_time_1` | 27516 | uint16 |  | no | TOU Slot 1 End Time (HHMM) — TOU slot 1 end time (HHMM); app=Time Slot (range 0…2359; step 1) |
 | `number.<prefix>_tou_power_1` | 27517 | int16 | W | no | TOU Slot 1 Power — TOU slot 1 battery power in W (negative = charge); app=Power (range -980…980; step 1) |

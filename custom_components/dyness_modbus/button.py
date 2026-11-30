@@ -7,6 +7,7 @@ import logging
 from homeassistant.components.button import ButtonEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -56,6 +57,9 @@ class DynessButton(ButtonEntity):
         return self.coordinator.last_update_success
 
     async def async_press(self) -> None:
+        refusal = self.coordinator.read_only_guard.refuse(f"button '{self._key}'")
+        if refusal:
+            raise HomeAssistantError(refusal)
         success = await self.coordinator.async_write_value(
             register=self._register,
             value=self._command,

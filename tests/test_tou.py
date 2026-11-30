@@ -154,8 +154,8 @@ def test_charge_is_negative_discharge_is_positive():
     assert charge["power_w"] < 0 < discharge["power_w"]
 
 
-def test_power_within_rated_power():
-    """900 W must be a legal value now that the field is watts (max 980)."""
+def test_power_is_watts_not_a_percentage():
+    """900 W decodes as 900 W - the field is watts, not a percentage."""
     d = describe_schedule(700, 800, 900, 0xFF7F)
     assert d["power_w"] == 900
 

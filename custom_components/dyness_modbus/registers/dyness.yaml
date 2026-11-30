@@ -1243,8 +1243,8 @@ NUMBER_DEFINITIONS:
     enabled_by_default: true
     icon: mdi:battery-charging-outline
     min: 0
-    max: 980
-    step: 50
+    max: 799
+    step: 1
     unit: W
     scale: 1
     data_type: uint16
@@ -1278,8 +1278,8 @@ NUMBER_DEFINITIONS:
     register: 27517
     enabled_by_default: false
     icon: mdi:battery-charging-high
-    min: -980
-    max: 980
+    min: -799
+    max: 799
     step: 1
     unit: W
     scale: 1
@@ -1326,8 +1326,8 @@ NUMBER_DEFINITIONS:
     register: 27521
     enabled_by_default: false
     icon: mdi:battery-charging-high
-    min: -980
-    max: 980
+    min: -799
+    max: 799
     step: 1
     unit: W
     scale: 1
@@ -1374,8 +1374,8 @@ NUMBER_DEFINITIONS:
     register: 27525
     enabled_by_default: false
     icon: mdi:battery-charging-high
-    min: -980
-    max: 980
+    min: -799
+    max: 799
     step: 1
     unit: W
     scale: 1
@@ -1422,8 +1422,8 @@ NUMBER_DEFINITIONS:
     register: 27529
     enabled_by_default: false
     icon: mdi:battery-charging-high
-    min: -980
-    max: 980
+    min: -799
+    max: 799
     step: 1
     unit: W
     scale: 1

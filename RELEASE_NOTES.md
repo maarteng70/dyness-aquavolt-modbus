@@ -34,10 +34,12 @@ Newest release first.
 - **Unknown firmware-version modes are logged once**, not on every poll, and the
   message now says that `sensor.py` and `dyness.yaml` come from different
   releases.
-- **`EMS Power Set` is now 0…980 W** (`uint16`, step 50) instead of −980…980 W
+- **`EMS Power Set` is now 0…799 W** (`uint16`, step 1) instead of −980…980 W
   (`int16`). Register 27512 is U16 `[0–60000]` in protocol V1.15: direction
   comes from `EMS Power Mode` (Charge-BAT / Discharge-BAT), never from the sign,
-  so negative values were never valid and were sent as two's complement.
+  so negative values were never valid and were sent as two's complement. TOU
+  slot power is likewise capped at ±799 W. The inverter reports 980 W as its
+  rated power, but all writes are capped at 799 W.
 
 ### Breaking
 - Removed entities — delete the now-unavailable entries:

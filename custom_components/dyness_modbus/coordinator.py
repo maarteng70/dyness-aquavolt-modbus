@@ -16,6 +16,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from .const import DEFAULT_SCAN_INTERVALS, DEFAULT_UNIT_ID
 
 from .helpers.modbus_client import DynessModbusClient
+from .helpers.readonly import ReadOnlyGuard
 from pathlib import Path
 
 _LOGGER = logging.getLogger(__name__)
@@ -65,6 +66,7 @@ class DynessCoordinator(DataUpdateCoordinator):
         self.VERSION_SENSOR_DEFINITIONS = []
         self.STORED_ENERGY_SENSOR_DEFINITIONS = []
         self.CYCLE_SENSOR_DEFINITIONS = []
+        self.TOU_SENSOR_DEFINITIONS = []
 
         self._all_definitions = []
 
@@ -77,6 +79,9 @@ class DynessCoordinator(DataUpdateCoordinator):
         )
 
         self.data: dict = {}
+        # Local guard: when enabled every Modbus write is refused. Toggled by
+        # the local "read only mode" switch (no register involved).
+        self.read_only_guard = ReadOnlyGuard()
         self._last_update_times: dict = {}
         self._last_write_times: dict = {}
         self._read_start_times: dict = {}
@@ -362,14 +367,21 @@ class DynessCoordinator(DataUpdateCoordinator):
             self.VERSION_SENSOR_DEFINITIONS = _normalize_section(data.get("VERSION_SENSOR_DEFINITIONS", []))
             self.STORED_ENERGY_SENSOR_DEFINITIONS = _normalize_section(data.get("STORED_ENERGY_SENSOR_DEFINITIONS", []))
             self.CYCLE_SENSOR_DEFINITIONS = _normalize_section(data.get("CYCLE_SENSOR_DEFINITIONS", []))
+            self.TOU_SENSOR_DEFINITIONS = _normalize_section(data.get("TOU_SENSOR_DEFINITIONS", []))
 
-            self._all_definitions = (
-                self.SENSOR_DEFINITIONS
-                + self.BINARY_SENSOR_DEFINITIONS
-                + self.SELECT_DEFINITIONS
-                + self.NUMBER_DEFINITIONS
-                + self.SWITCH_DEFINITIONS
-            )
+            self._all_definitions = [
+                definition
+                for definition in (
+                    self.SENSOR_DEFINITIONS
+                    + self.BINARY_SENSOR_DEFINITIONS
+                    + self.SELECT_DEFINITIONS
+                    + self.NUMBER_DEFINITIONS
+                    + self.SWITCH_DEFINITIONS
+                )
+                # Local entities (e.g. read_only_mode) have no register and
+                # must never be polled.
+                if "register" in definition
+            ]
             _LOGGER.debug("Loaded register definitions (%d entries)", len(self._all_definitions))
         except Exception as e:
             _LOGGER.warning("Failed to load register definitions: %s", e)
@@ -499,8 +511,28 @@ class DynessCoordinator(DataUpdateCoordinator):
 
         return values, {"requests": 1, "block_requests": 1, "single_requests": 0, "failover_single_requests": 0}
 
+    @property
+    def read_only(self) -> bool:
+        """True while the read-only interlock blocks every Modbus write."""
+        return self.read_only_guard.enabled
+
+    def set_read_only(self, value: bool) -> None:
+        """Enable or disable the read-only guard for all Modbus writes."""
+        self.read_only_guard.set(value)
+
     async def async_write_value(self, register: int, value: int, key: str, scale=None, unit=None, entity_type="unknown"):
         """Write a value to a Modbus register asynchronously."""
+        # Hard guard: read-only mode blocks every write in the integration, so
+        # an automation (or HBC) cannot command the battery by mistake.
+        refusal = self.read_only_guard.refuse(f"{entity_type} '{key}'")
+        if refusal:
+            _LOGGER.warning(
+                "Read-only mode is ON - refusing %s write of '%s' "
+                "(register=%d, value=%s)",
+                entity_type, key, register, value,
+            )
+            return False
+
         if not hasattr(self, "client") or self.client is None:
             _LOGGER.error("Modbus client is not available when writing %s '%s'", entity_type, key)
             return False
@@ -588,6 +620,7 @@ class DynessCoordinator(DataUpdateCoordinator):
             + self.VERSION_SENSOR_DEFINITIONS
             + self.STORED_ENERGY_SENSOR_DEFINITIONS
             + self.CYCLE_SENSOR_DEFINITIONS
+            + self.TOU_SENSOR_DEFINITIONS
         )
         dependency_keys_set = {
             dep_key
@@ -818,4 +851,5 @@ class DynessCoordinator(DataUpdateCoordinator):
             "VERSION_SENSOR_DEFINITIONS": _normalize_section(data.get("VERSION_SENSOR_DEFINITIONS", [])),
             "STORED_ENERGY_SENSOR_DEFINITIONS": _normalize_section(data.get("STORED_ENERGY_SENSOR_DEFINITIONS", [])),
             "CYCLE_SENSOR_DEFINITIONS": _normalize_section(data.get("CYCLE_SENSOR_DEFINITIONS", [])),
+            "TOU_SENSOR_DEFINITIONS": _normalize_section(data.get("TOU_SENSOR_DEFINITIONS", [])),
         }

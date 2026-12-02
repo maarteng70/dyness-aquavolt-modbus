@@ -1,12 +1,28 @@
 MISSING:
+  # Documented in Dyness protocol v1.15 but never implemented on Aquavolt
+  # firmware 17.0.269-10.238. Nothing here is polled.
+  #
+  # Registers that DO have a protocol definition but time out on this device
+  # are not listed here: they are kept as commented-out YAML blocks in their
+  # own section (search for "NOT IMPLEMENTED ON AQUAVOLT FIRMWARE"), so the
+  # protocol definition stays available as documentation:
+  #   sensor  25000 router_ssid_RO         (read timeout)
+  #   sensor  25024 router_password_RO     (read timeout)
+  #   sensor  25064 router_encryption_RO   (read timeout)
+  #   sensor  25128 manufacturer_RO        (read timeout; use reg 35)
+  #   sensor   2025 battery_total_current  (absent from every dump)
+  #   sensor   2026 cycle_times            (read timeout)
+  #   number  25100 port_number_1          (read timeout)
+  #   number  25127 modbus_address         (read timeout)
+  #   number  25132 modbus_baud_rate       (read timeout)
   sensor:
   - sn_code
   - software_version
-binary:
+  binary:
   - discharge_limit_mode
-select:
+  select:
   - grid_standard
-number:
+  number:
   - charging_cutoff_capacity
   - discharging_cutoff_capacity
 SENSOR_DEFINITIONS:
@@ -24,7 +40,7 @@ SENSOR_DEFINITIONS:
     unit: W
     device_class: power
     category: diagnostic
-    enabled_by_default: false
+    enabled_by_default: true
     scan_interval: low
     description: Rated power of the battery
   ac_output_type:
@@ -339,6 +355,8 @@ SENSOR_DEFINITIONS:
       10: Sell Power
       11: Charge-BAT
       12: Discharge-BAT
+      16: Charge Only Self-use
+      17: Self-use
   operation_mode_RO:
     register: 25243
     data_type: uint16
@@ -373,7 +391,7 @@ SENSOR_DEFINITIONS:
     device_class: current
     state_class: measurement
     category: diagnostic
-    enabled_by_default: false
+    enabled_by_default: true
     data_type: uint16
     precision: 1
     scan_interval: medium
@@ -385,7 +403,7 @@ SENSOR_DEFINITIONS:
     device_class: current
     state_class: measurement
     category: diagnostic
-    enabled_by_default: false
+    enabled_by_default: true
     data_type: uint16
     precision: 1
     scan_interval: medium
@@ -1004,183 +1022,108 @@ SENSOR_DEFINITIONS:
     precision: 1
     scan_interval: medium
     description: Battery Total Voltage
-  battery_total_current:
-    register: 2025
-    scale: 0.1
-    unit: A
-    device_class: current
-    state_class: measurement
-    enabled_by_default: false
+  # ---------------------------------------------------------------------
+  # NOT IMPLEMENTED ON AQUAVOLT FIRMWARE 17.0.269-10.238
+  #
+  # These registers are documented in Dyness protocol v1.15 but the device
+  # does not answer them, so they are kept COMMENTED OUT as documentation
+  # instead of being created as disabled entities. Re-enabling any of them
+  # makes every poll time out (see mydevice/modbus_dump_20261128_115854.txt:
+  # "Summary: 275 successful, 8 failed").
+  #
+  # battery_total_current:                # 2025: absent from every dump
+  #   register: 2025
+  #   scale: 0.1
+  #   unit: A
+  #   device_class: current
+  #   state_class: measurement
+  #   enabled_by_default: false
+  #   data_type: uint16
+  #   precision: 1
+  #   scan_interval: medium
+  #   description: Battery Total Current
+  #
+  # cycle_times:                          # 2026: read timeout on every dump
+  #   register: 2026
+  #   data_type: uint16
+  #   icon: mdi:counter
+  #   state_class: total_increasing
+  #   category: diagnostic
+  #   enabled_by_default: false
+  #   precision: 0
+  #   scan_interval: low
+  #   description: Cycle Times
+  # ---------------------------------------------------------------------
+  dsp_svn_version:
+    register: 18
     data_type: uint16
-    precision: 1
-    scan_interval: medium
-    description: Battery Total Current
-  cycle_times:
-    register: 2026
-    data_type: uint16
-    icon: mdi:counter
-    state_class: total_increasing
     category: diagnostic
     enabled_by_default: false
-    precision: 0
+    icon: mdi:chip
     scan_interval: low
-    description: Cycle Times
-  ems_power_set:
-    register: 27512
-    enabled_by_default: true
-    icon: mdi:battery-charging-outline
-    min: -2500
-    max: 2500
-    step: 50
-    unit: W
-    scale: 1
-    data_type: int16
-    scan_interval: medium
-    description: EMS Power Set
-  router_ssid_RO:
-    register: 25000
-    count: 20
-    data_type: char
+    description: DSP SVN version
+  arm_svn_version:
+    register: 20
+    data_type: uint16
     category: diagnostic
     enabled_by_default: false
-    icon: mdi:router
+    icon: mdi:chip
     scan_interval: low
-    description: Router SSID (RO)
-  router_password_RO:
-    register: 25024
-    count: 20
-    data_type: char
-    category: diagnostic
-    enabled_by_default: false
-    icon: mdi:router
-    scan_interval: low
-    description: Router Password (RO)
-  router_encryption_RO:
-    register: 25064
-    count: 1
-    data_type: char
-    category: diagnostic
-    enabled_by_default: false
-    icon: mdi:router
-    scan_interval: low
-    description: Router Encryption (RO)
-  manufacturer_RO:
-    register: 25128
-    count: 4
-    data_type: char
-    category: diagnostic
-    enabled_by_default: false
-    icon: mdi:router
-    scan_interval: low
-    description: Manufacturer (RO)
-  tou_start_time_1:
-    register: 27515
-    data_type: uint16
-    category: config
-    enabled_by_default: false
-    icon: mdi:calendar-start
-    scan_interval: medium
-    description: TOU Start Time 1
-  tou_start_time_2:
-    register: 27516
-    data_type: uint16
-    category: config
-    enabled_by_default: false
-    icon: mdi:calendar
-    scan_interval: medium
-    description: TOU Start Time 2
-  tou_start_time_3:
-    register: 27517
-    data_type: uint16
-    category: config
-    enabled_by_default: false
-    icon: mdi:calendar-edit
-    scan_interval: medium
-    description: TOU Start Time 3
-  tou_start_time_4:
-    register: 27518
-    data_type: uint16
-    category: config
-    enabled_by_default: false
-    icon: mdi:calendar-range
-    scan_interval: medium
-    description: TOU Start Time 4
-  tou_work_week_1:
-    register: 27519
-    data_type: uint16
-    category: config
-    enabled_by_default: false
-    icon: mdi:calendar-week
-    scan_interval: medium
-    description: TOU Work Week 1
-  tou_work_week_2:
-    register: 27520
-    data_type: uint16
-    category: config
-    enabled_by_default: false
-    icon: mdi:calendar
-    scan_interval: medium
-    description: TOU Work Week 2
-  tou_work_week_3:
-    register: 27521
-    data_type: uint16
-    category: config
-    enabled_by_default: false
-    icon: mdi:calendar
-    scan_interval: medium
-    description: TOU Work Week 3
-  tou_work_week_4:
-    register: 27522
-    data_type: uint16
-    category: config
-    enabled_by_default: false
-    icon: mdi:calendar
-    scan_interval: medium
-    description: TOU Work Week 4
-  tou_peak_power:
-    register: 27531
-    data_type: uint16
-    unit: W
-    device_class: power
-    category: config
-    enabled_by_default: false
-    icon: mdi:flash
-    scan_interval: medium
-    description: TOU Peak Power
-  tou_energy_today:
-    register: 27532
-    data_type: uint16
-    unit: kWh
-    device_class: energy
-    category: config
-    enabled_by_default: false
-    icon: mdi:calendar-day
-    scan_interval: medium
-    description: TOU Energy Today
-  exit_mode_set:
-    register: 27533
-    data_type: uint16
-    category: config
-    enabled_by_default: false
-    icon: mdi:door-open-outline
-    scan_interval: medium
-    description: Exit Mode Set
-    states:
-      0: Auto
-      1: Manual
-      2: Force Off
-      3: Emergency
+    description: ARM SVN version
+
+  # ---------------------------------------------------------------------
+  # NOT IMPLEMENTED ON AQUAVOLT FIRMWARE 17.0.269-10.238
+  #
+  # The whole 25xxx configuration block reads time out on this firmware
+  # (25000, 25024, 25064, 25100, 25127, 25128, 25132 all fail in
+  # mydevice/modbus_dump_20261128_115854.txt). Kept COMMENTED OUT as
+  # documentation rather than created as disabled entities, because a
+  # disabled entity can still be switched on in the UI - and then every
+  # poll fails with "Failed to read register 25100 (0x620C) after 3
+  # attempts".
+  #
+  # router_ssid_RO:                       # 25000: read timeout
+  #   register: 25000
+  #   count: 20
+  #   data_type: char
+  #   category: diagnostic
+  #   enabled_by_default: false
+  #   # EXPERIMENTAL: Register timed out in testing
+  #   icon: "mdi:router"
+  #   scan_interval: low
+  #
+  # router_password_RO:                   # 25024: read timeout
+  #   register: 25024
+  #   count: 20
+  #   data_type: char
+  #   category: diagnostic
+  #   enabled_by_default: false
+  #   # EXPERIMENTAL: Register timed out in testing
+  #   icon: "mdi:router"
+  #   scan_interval: low
+  #
+  # router_encryption_RO:                 # 25064: read timeout
+  #   register: 25064
+  #   count: 1
+  #   data_type: char
+  #   category: diagnostic
+  #   enabled_by_default: false
+  #   # EXPERIMENTAL: Register timed out in testing
+  #   icon: "mdi:router"
+  #   scan_interval: low
+  #
+  # manufacturer_RO:                      # 25128: read timeout
+  #   register: 25128                    # (sensor.<prefix>_manufacture, reg 35,
+  #   count: 4                           #  is the working alternative)
+  #   data_type: char
+  #   category: diagnostic
+  #   enabled_by_default: false
+  #   # EXPERIMENTAL: Register timed out in testing
+  #   icon: "mdi:router"
+  #   scan_interval: low
+  # ---------------------------------------------------------------------
+
 BINARY_SENSOR_DEFINITIONS:
-  modbus_connection:
-    register: 2002
-    data_type: uint16
-    bit_index: 0
-    category: diagnostic
-    device_class: connectivity
-    icon: mdi:check-network-outline
-    enabled_by_default: false
-    scan_interval: high
-    description: Modbus Connection
   bms_comm_ok:
     register: 2002
     data_type: uint16
@@ -1222,6 +1165,24 @@ SELECT_DEFINITIONS:
       sell_power: 10
       charge_bat: 11
       discharge_bat: 12
+      charge_only_self_use: 16
+      self_use: 17
+  exit_mode_set:
+    register: 27548
+    enabled_by_default: false
+    scan_interval: low
+    category: config
+    icon: mdi:door-open
+    description: Mode to return to when the EMS power mode expires
+    options:
+      self_use: 0
+      off_grid: 1
+      backup: 2
+      tou: 3
+      battery_priority: 6
+      ai_optimization: 7
+      restore_previous: 255
+
 SWITCH_DEFINITIONS:
   backup_function:
     register: 25252
@@ -1232,6 +1193,14 @@ SWITCH_DEFINITIONS:
     scan_interval: high
     icon: mdi:home-power-outline
     description: Backup Function
+  # Local guard: not backed by a Modbus register. While ON, every write in
+  # this integration is refused (numbers, selects, switches, buttons), so a
+  # mistaken HBC/automation cannot command the battery.
+  read_only_mode:
+    local: true
+    enabled_by_default: true
+    icon: mdi:lock-outline
+    description: Read-only mode - blocks all Modbus writes while on
 NUMBER_DEFINITIONS:
   max_charge_current:
     register: 25353
@@ -1274,50 +1243,291 @@ NUMBER_DEFINITIONS:
     enabled_by_default: true
     icon: mdi:battery-charging-outline
     min: 0
-    max: 60000
-    step: 100
+    max: 799
+    step: 1
     unit: W
     scale: 1
     data_type: uint16
     scan_interval: high
     description: EMS Power Set
-  port_number_1:
-    register: 25100
+  tou_start_time_1:
+    register: 27515
     enabled_by_default: false
-    icon: mdi:router
-    min: 1
+    icon: mdi:clock-start
+    min: 0
+    max: 2359
+    step: 1
+    unit: ''
+    scale: 1
+    data_type: uint16
+    scan_interval: low
+    description: TOU slot 1 start time (HHMM); app=Time Slot
+  tou_end_time_1:
+    register: 27516
+    enabled_by_default: false
+    icon: mdi:clock-end
+    min: 0
+    max: 2359
+    step: 1
+    unit: ''
+    scale: 1
+    data_type: uint16
+    scan_interval: low
+    description: TOU slot 1 end time (HHMM); app=Time Slot
+  tou_power_1:
+    register: 27517
+    enabled_by_default: false
+    icon: mdi:battery-charging-high
+    min: -799
+    max: 799
+    step: 1
+    unit: W
+    scale: 1
+    data_type: int16
+    scan_interval: low
+    description: TOU slot 1 battery power in W (negative = charge); app=Power
+  tou_work_week_1:
+    register: 27518
+    enabled_by_default: false
+    icon: mdi:calendar-week
+    min: 0
     max: 65535
     step: 1
     unit: ''
     scale: 1
     data_type: uint16
     scan_interval: low
-    description: Port Number 1
-  modbus_address:
-    register: 25127
+    description: TOU slot 1 weekday bitmask (0xFF00 | days)
+  tou_start_time_2:
+    register: 27519
     enabled_by_default: false
-    icon: mdi:router
-    min: 1
-    max: 247
+    icon: mdi:clock-start
+    min: 0
+    max: 2359
     step: 1
     unit: ''
     scale: 1
     data_type: uint16
     scan_interval: low
-    description: Modbus Address
-  modbus_baud_rate:
-    register: 25132
-    count: 2
+    description: TOU slot 2 start time (HHMM); app=Time Slot
+  tou_end_time_2:
+    register: 27520
     enabled_by_default: false
-    icon: mdi:router
-    min: 9600
-    max: 115200
+    icon: mdi:clock-end
+    min: 0
+    max: 2359
     step: 1
-    unit: baud
+    unit: ''
     scale: 1
-    data_type: uint32
+    data_type: uint16
     scan_interval: low
-    description: Modbus Baud Rate
+    description: TOU slot 2 end time (HHMM); app=Time Slot
+  tou_power_2:
+    register: 27521
+    enabled_by_default: false
+    icon: mdi:battery-charging-high
+    min: -799
+    max: 799
+    step: 1
+    unit: W
+    scale: 1
+    data_type: int16
+    scan_interval: low
+    description: TOU slot 2 battery power in W (negative = charge); app=Power
+  tou_work_week_2:
+    register: 27522
+    enabled_by_default: false
+    icon: mdi:calendar-week
+    min: 0
+    max: 65535
+    step: 1
+    unit: ''
+    scale: 1
+    data_type: uint16
+    scan_interval: low
+    description: TOU slot 2 weekday bitmask (0xFF00 | days)
+  tou_start_time_3:
+    register: 27523
+    enabled_by_default: false
+    icon: mdi:clock-start
+    min: 0
+    max: 2359
+    step: 1
+    unit: ''
+    scale: 1
+    data_type: uint16
+    scan_interval: low
+    description: TOU slot 3 start time (HHMM); app=Time Slot
+  tou_end_time_3:
+    register: 27524
+    enabled_by_default: false
+    icon: mdi:clock-end
+    min: 0
+    max: 2359
+    step: 1
+    unit: ''
+    scale: 1
+    data_type: uint16
+    scan_interval: low
+    description: TOU slot 3 end time (HHMM); app=Time Slot
+  tou_power_3:
+    register: 27525
+    enabled_by_default: false
+    icon: mdi:battery-charging-high
+    min: -799
+    max: 799
+    step: 1
+    unit: W
+    scale: 1
+    data_type: int16
+    scan_interval: low
+    description: TOU slot 3 battery power in W (negative = charge); app=Power
+  tou_work_week_3:
+    register: 27526
+    enabled_by_default: false
+    icon: mdi:calendar-week
+    min: 0
+    max: 65535
+    step: 1
+    unit: ''
+    scale: 1
+    data_type: uint16
+    scan_interval: low
+    description: TOU slot 3 weekday bitmask (0xFF00 | days)
+  tou_start_time_4:
+    register: 27527
+    enabled_by_default: false
+    icon: mdi:clock-start
+    min: 0
+    max: 2359
+    step: 1
+    unit: ''
+    scale: 1
+    data_type: uint16
+    scan_interval: low
+    description: TOU slot 4 start time (HHMM); app=Time Slot
+  tou_end_time_4:
+    register: 27528
+    enabled_by_default: false
+    icon: mdi:clock-end
+    min: 0
+    max: 2359
+    step: 1
+    unit: ''
+    scale: 1
+    data_type: uint16
+    scan_interval: low
+    description: TOU slot 4 end time (HHMM); app=Time Slot
+  tou_power_4:
+    register: 27529
+    enabled_by_default: false
+    icon: mdi:battery-charging-high
+    min: -799
+    max: 799
+    step: 1
+    unit: W
+    scale: 1
+    data_type: int16
+    scan_interval: low
+    description: TOU slot 4 battery power in W (negative = charge); app=Power
+  tou_work_week_4:
+    register: 27530
+    enabled_by_default: false
+    icon: mdi:calendar-week
+    min: 0
+    max: 65535
+    step: 1
+    unit: ''
+    scale: 1
+    data_type: uint16
+    scan_interval: low
+    description: TOU slot 4 weekday bitmask (0xFF00 | days)
+  soc_force_charge_start:
+    register: 27531
+    enabled_by_default: false
+    icon: mdi:battery-arrow-up
+    min: 0
+    max: 100
+    step: 1
+    unit: '%'
+    scale: 1
+    data_type: uint16
+    scan_interval: low
+    description: SOC at which forced charging starts
+  soc_force_charge_stop:
+    register: 27532
+    enabled_by_default: false
+    icon: mdi:battery-arrow-down
+    min: 0
+    max: 100
+    step: 1
+    unit: '%'
+    scale: 1
+    data_type: uint16
+    scan_interval: low
+    description: SOC at which forced charging stops
+  ems_power_mode_effective_time:
+    register: 27547
+    enabled_by_default: false
+    icon: mdi:timer-outline
+    min: 0
+    max: 65535
+    step: 1
+    unit: s
+    scale: 1
+    data_type: uint16
+    scan_interval: low
+    description: How long the EMS power mode stays active (0 = permanent)
+
+  # ---------------------------------------------------------------------
+  # NOT IMPLEMENTED ON AQUAVOLT FIRMWARE 17.0.269-10.238
+  #
+  # The 25xxx Modbus/network configuration block reads time out on this
+  # firmware. Kept COMMENTED OUT as documentation instead of disabled
+  # entities: a disabled entity can be re-enabled in the UI, after which
+  # every poll fails ("Failed to read register 25127 (0x6227) ...").
+  #
+  # port_number_1:                        # 25100: read timeout
+  #   register: 25100
+  #   enabled_by_default: false
+  #   # EXPERIMENTAL: Register timed out in testing
+  #   icon: "mdi:router"
+  #   min: 1
+  #   max: 65535
+  #   step: 1
+  #   unit: ""
+  #   scale: 1
+  #   data_type: uint16
+  #   scan_interval: low
+  #
+  # modbus_address:                       # 25127: read timeout
+  #   register: 25127
+  #   enabled_by_default: false
+  #   # EXPERIMENTAL: Register timed out in testing
+  #   icon: "mdi:router"
+  #   min: 1
+  #   max: 247
+  #   step: 1
+  #   unit: ""
+  #   scale: 1
+  #   data_type: uint16
+  #   scan_interval: low
+  #
+  # modbus_baud_rate:                     # 25132: read timeout
+  #   register: 25132
+  #   count: 2
+  #   enabled_by_default: false
+  #   # EXPERIMENTAL: Register timed out in testing
+  #   icon: "mdi:router"
+  #   min: 9600
+  #   max: 115200
+  #   step: 1
+  #   unit: "baud"
+  #   scale: 1
+  #   data_type: uint32
+  #   scan_interval: low
+  # ---------------------------------------------------------------------
+
 BUTTON_DEFINITIONS:
   reset_inverter:
     register: 25220
@@ -1343,6 +1553,15 @@ BUTTON_DEFINITIONS:
     enabled_by_default: false
     data_type: uint16
     description: Stop AC Port Connection
+  clear_all_economic_mode:
+    register: 27533
+    command: 1
+    icon: mdi:calendar-remove
+    category: config
+    enabled_by_default: false
+    data_type: uint16
+    description: Clear all economic (TOU) mode schedules
+
 VERSION_SENSOR_DEFINITIONS:
   firmware_version:
     key: firmware_version
@@ -1350,13 +1569,13 @@ VERSION_SENSOR_DEFINITIONS:
     icon: mdi:chip
     category: diagnostic
     enabled_by_default: true
-    mode: dsp_arm_bms_modbus
+    mode: dsp_arm_svn
     dependency_keys:
       dsp1: dsp1_software_version
       dsp2: dsp2_software_version
+      dsp_svn: dsp_svn_version
       arm: arm_software_version
-      bms: bms_version
-      modbus: modbus_protocol_version
+      arm_svn: arm_svn_version
 EFFICIENCY_SENSOR_DEFINITIONS:
   round_trip_efficiency_total:
     key: round_trip_efficiency_total
@@ -1391,3 +1610,40 @@ SOLAR_POWER_SENSOR_DEFINITIONS:
     icon: mdi:solar-power
     device_class: power
     state_class: measurement
+TOU_SENSOR_DEFINITIONS:
+  tou_schedule_1:
+    key: tou_schedule_1
+    icon: mdi:calendar-clock
+    enabled_by_default: true
+    dependency_keys:
+      start: tou_start_time_1
+      end: tou_end_time_1
+      power: tou_power_1
+      week: tou_work_week_1
+  tou_schedule_2:
+    key: tou_schedule_2
+    icon: mdi:calendar-clock
+    enabled_by_default: true
+    dependency_keys:
+      start: tou_start_time_2
+      end: tou_end_time_2
+      power: tou_power_2
+      week: tou_work_week_2
+  tou_schedule_3:
+    key: tou_schedule_3
+    icon: mdi:calendar-clock
+    enabled_by_default: true
+    dependency_keys:
+      start: tou_start_time_3
+      end: tou_end_time_3
+      power: tou_power_3
+      week: tou_work_week_3
+  tou_schedule_4:
+    key: tou_schedule_4
+    icon: mdi:calendar-clock
+    enabled_by_default: true
+    dependency_keys:
+      start: tou_start_time_4
+      end: tou_end_time_4
+      power: tou_power_4
+      week: tou_work_week_4

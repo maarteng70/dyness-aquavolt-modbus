@@ -8,6 +8,7 @@ from typing import Any
 from homeassistant.components.select import SelectEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -114,6 +115,9 @@ class DynessSelect(CoordinatorEntity, SelectEntity):
         if option not in options_map:
             _LOGGER.warning("Invalid option '%s' for %s", option, self._key)
             return
+        refusal = self.coordinator.read_only_guard.refuse(f"select '{self._key}'")
+        if refusal:
+            raise HomeAssistantError(refusal)
         value = options_map[option]
         self.coordinator.data[self._key] = value
         self.async_write_ha_state()

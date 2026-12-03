@@ -1,40 +1,41 @@
 # Dyness Aquavolt Battery - Home Assistant Integration
 
-#BURNS YOUR HOUSE DOWN 
-This software can and will burn your house down. it is pre-release stuff. 
+ This software is pre-release stuff. 
 
+This is a custom HACS-compatible/Marketplace integration for Dyness Aquavolt battery systems, using **Modbus TCP** via an RS485-to-WiFi gateway or direct Ethernet.  The integration provides sensors, switches and number controls to monitor and manage the battery directly from Home Assistant.
 
-This is a custom HACS-compatible/Marketplace integration for Dyness Aquavolt battery systems, using **Modbus TCP** via an RS485-to-WiFi gateway or direct Ethernet. No YAML required. The integration provides sensors, switches and number controls to monitor and manage the battery directly from Home Assistant.
+The difference with the Dyness open-api/MQTT integration is that this is near-realtime, local and you have control. 
 
 ### Requirements
 
-- A configured **Modbus RTU to Modbus TCP bridge** connected to the inverter's EMS RS485 port, eg, a ew41
-- connect that bridge, it needs power and pin 5,6 from the rs485 interface. 
-
-- The IP address, port of the Modbus TCP (usually port 502) and Unit ID (also called Slave ID, default 1).
+- A configured **Modbus RTU to Modbus TCP bridge** connected to the inverter's EMS RS485 port, eg, a ew41 device
+  - connect that bridge, it needs power and pin 5,6 from the rs485 interface.  (todo: ground?)
+  - The IP address, port of the Modbus TCP (usually port 502) and Unit ID (also called Slave ID, default 1).
 - Home Assistant Core 2025.9 or later
-- HACS installed in HA, Or marketplace since HA 2026.11
+- HACS installed in Home Assistant , Or marketplace since HA 2026.11
 
 ### Features
 
-- Native Modbus TCP polling via HA's built-in Modbus integration (no separate pymodbus dependency)
-- Polling is handled centrally via the DataUpdateCoordinator with dynamic intervals per entity type
-- Smart contiguous block polling groups adjacent registers into single Modbus requests where possible, with automatic fallback to per-entity reads on failure
+- Fully local, no cloud required
 - 3 Configurable scan intervals via the integration options UI
 - Fully asynchronous operation for optimal performance and responsiveness
 - Sensors for battery voltage, current, SOC, power, energy, and fault/alarm status
 - **AC Port** measurement point (inverter AC output) monitoring
 - Utility P1 measure point (grid supply side) monitoring (when running a power mode that collects it) 
 - Diagnostic entities for communication health, firmware version, and BMS status
-- Switches for backup function control
-- **Read-only mode switch** - blocks every Modbus write (numbers, selects,
+- Switch for backup function control
+- Read-only mode switch - blocks every Modbus write (numbers, selects,
   switches, buttons) while on; sensors keep updating. Local state, so it can
   always be switched off again, even while it is blocking
 - Adjustable charge/discharge current and charge-to-SOC limits
 - EMS power mode control
-- Calculated sensors: round-trip efficiency, stored energy, cycle count
 - UI-based configuration (Config Flow)
-- Fully local, no cloud required
+- Smart contiguous block polling groups adjacent registers into single Modbus requests where possible, with automatic fallback to per-entity reads on failure
+
+### bugs (really: feature of the battery)
+
+- Writing battery mode "Stop" will cause the battery to go into EmsForceToWait fault mode. Use Standby, not stop. 
+   If it does not return to normal: unplug AC plug. turn green light battery off by holding the button for 5 seconds. Wait at least 5 minutes. Turn battery back on by pressing the button 5 seconds. 
 
 ### Installation
 
@@ -42,10 +43,21 @@ This is a custom HACS-compatible/Marketplace integration for Dyness Aquavolt bat
 2. Install the "Dyness Aquavolt Modbus" integration https://github.com/maarteng70/dyness-aquavolt-modbus
 3. Restart/reload Home Assistant
 4. Add the integration via **Settings → Devices & Services**
+    note: if you add this to a Area "m1"(create this yourself) the sensor names will 
+           have the m1 prefix what later is helpful in HBC integration.
 5. Enter the connection details:
-   - IP address of your Modbus TCP gateway
+   - IP address of your Modbus TCP gateway device. 
    - Port (default: 502)
-   - Unit ID / Slave ID (default: 1, valid range: 1-255)
+   - Unit ID / Slave ID (default: 1)
+
+optionally: 
+6. - (todo: ) put a dialog.yaml from (todo) to monitor the battery.
+7. You might want to continue with https://homebatterycontrol.com/ 
+    - Pid control of self use to prevent the fluctuations.
+    - you WILL need a P1 meter reader integration in homeassistant. I could not find a integration for the standard p1 meter 
+       they deliverd with the dyness battery.    
+    - I have a package file (TOdo:release)
+ 8. - integrate HBC into a addon like day ahead optimizer (todo: release example).
 
 ### Configuration
 
@@ -102,6 +114,7 @@ The **Utility P1** measure point (registers 266-278) remains named "Utility P1" 
 ### Notes
 
 - Register addresses are based on the Dyness Hybrid Inverter Modbus Protocol V1.15
+  A scanned in version of that pdf  is added here: dyness_hybrid_modbus_protocol_v1.15.md
 - All register addresses are decimal
 - Scaling: real value = raw value / Mult (e.g., voltage with Mult 10 means raw 2305 = 230.5 V)
 - `battery_total_voltage` (reg 2024) is marked **experimental** — it reports Volts only, not kWh capacity. The `stored_energy` calculated sensor using it is approximate.
@@ -109,11 +122,5 @@ The **Utility P1** measure point (registers 266-278) remains named "Utility P1" 
 - **Not implemented on Aquavolt firmware `17.0.269-10.238`**: registers `2025`,
   `2026`, `25000`, `25024`, `25064`, `25100`, `25127`, `25128`, `25132` time out
   or are absent. Their definitions are kept **commented out** in `dyness.yaml`
-  as documentation and no entities are created. If you upgraded from an older
-  build, delete their now-unavailable entities:
-  `sensor.*_battery_total_current`, `sensor.*_cycle_times`,
-  `sensor.*_router_ssid_ro`, `sensor.*_router_password_ro`,
-  `sensor.*_router_encryption_ro`, `sensor.*_manufacturer_ro`,
-  `number.*_port_number_1`, `number.*_modbus_address`, `number.*_modbus_baud_rate`.
 - The integration supports Modbus TCP via RS485-to-TCP gateway you need to get such a device seperate, ew41 or lilygo comes to mind. 
 

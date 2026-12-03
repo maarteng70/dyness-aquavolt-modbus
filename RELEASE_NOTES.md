@@ -4,9 +4,9 @@ Newest release first.
 
 ---
 
-## v2026.11.11 — Read-only interlock and battery priority control
+## v2026.12.1 — renamed 255 stop to Ems force wait
 
-*Prepared release — tag `v2026.11.11` (or `v2026.11.11-pr.1` pre-release).*
+*Prepared release — tag `v2026.12.1` (or `v2026.12.1-pr.1` pre-release).*
 
 ### Added
 - **Read-only interlock** — `switch.<prefix>_read_only_mode`. While it is on,
@@ -17,6 +17,20 @@ Newest release first.
   The switch holds local state (no register), so it stays available when the
   inverter is offline and can **always** be switched off again — it cannot lock
   the integration out. Default off, restored across restarts.
+- **`warning_code` (register 174) is enabled by default**, decoding all 94
+  labels of protocol table 8-24. `164 EmsForceToWait` (EMS shutdown fault) is
+  what the test unit reported on 2026-12-03; EMS power mode `255` now carries
+  the same wording instead of the bare "Stopped".
+  `tests/test_warning_codes.py` pins the map to the protocol table.
+- **Grid SOC limits** — `number.<prefix>_grid_charge_soc_limit` (25362
+  `BattSOCMaxCharge`, 90 %) and `number.<prefix>_grid_discharge_soc_limit`
+  (25356 `BattSOCUnderMin`, 20 %). The battery side of HBC's
+  `input_number.house_battery_strategy_charge_target_soc` / `_sell_target_soc`,
+  which the companion package now writes straight through.
+- **Off-grid SOC limits** — `number.<prefix>_offgrid_charge_soc_limit` (25363,
+  95 %) and `number.<prefix>_offgrid_discharge_soc_limit` (25358, 6 %). No HBC
+  counterpart: integration-only, `enabled_by_default: false`.
+  `tests/test_soc_limits.py` pins all four to the 2026-12-03 dump.
 
 ### Fixed
 - **Registers the firmware does not implement are no longer created as
@@ -34,12 +48,12 @@ Newest release first.
 - **Unknown firmware-version modes are logged once**, not on every poll, and the
   message now says that `sensor.py` and `dyness.yaml` come from different
   releases.
-- **`EMS Power Set` is now 0…799 W** (`uint16`, step 1) instead of −980…980 W
+- **`EMS Power Set` is now 0…980 W** (`uint16`, step 1) instead of −980…980 W
   (`int16`). Register 27512 is U16 `[0–60000]` in protocol V1.15: direction
   comes from `EMS Power Mode` (Charge-BAT / Discharge-BAT), never from the sign,
-  so negative values were never valid and were sent as two's complement. TOU
-  slot power is likewise capped at ±799 W. The inverter reports 980 W as its
-  rated power, but all writes are capped at 799 W.
+  so negative values were never valid and were sent as two's complement. The
+  control script caps every write at the inverter's rated power (register 1,
+  read at runtime), with 799 W as the fallback when that sensor is unavailable.
 
 ### Breaking
 - Removed entities — delete the now-unavailable entries:
@@ -57,10 +71,11 @@ Newest release first.
   for idle. The setpoint is clamped by `rated_power` (register 1) at runtime.
 
 ### Testing
-- 112 tests pass (was 81). 31 new tests cover the read-only interlock (it
-  refuses writes, it can always be switched off, every write path checks it) and
-  the commented-out registers (not defined, still documented, no orphan
-  translations).
+- 132 tests pass (was 81). 31 new tests cover the read-only interlock (it
+  refuses writes, it can always be switched off, every write path checks it),
+  10 pin the register 174 warning map to protocol table 8-24, 10 pin the four
+  SOC limits to the 2026-12-03 dump, and the commented-out registers are
+  enforced (not defined, still documented, no orphan translations).
 
 ---
 
@@ -91,7 +106,7 @@ Newest release first.
 - **EMS modes 16 / 17** (Charge Only Self-use, Self-use) from protocol V1.15.
 - **DSP SVN / ARM SVN** version sensors (registers 18 / 20).
 
-### Added — general
+### Added - general
 - **Device name at setup**: the name becomes the entity-id prefix, so choosing
   `M1` yields `sensor.m1_battery_power`.
 - **`rated_power`** (register 1) enabled by default.

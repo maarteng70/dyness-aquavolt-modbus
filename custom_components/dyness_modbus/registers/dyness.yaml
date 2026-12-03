@@ -342,7 +342,7 @@ SENSOR_DEFINITIONS:
     scan_interval: medium
     description: EMS Power Mode (RO)
     states:
-      255: Stopped
+      255: "EmsForceToWait - EMS shutdown fault"
       1: Auto
       2: Charge PV
       3: Discharge + PV
@@ -537,10 +537,105 @@ SENSOR_DEFINITIONS:
     data_type: uint16
     device_class: problem
     category: diagnostic
-    enabled_by_default: false
+    enabled_by_default: true
     icon: mdi:alert
     scan_interval: medium
-    description: Warning code
+    description: Warning code (protocol table 8-24); app=Warning
+    states:
+      0: "No warning"
+      1: "BatteryHardwareOverCurrent - Battery hardware overcurrent"
+      2: "BatteryBoostHardwareOverCurrent - Battery BOOST hardware overcurrent"
+      4: "DcCurrOutRangeSW - Battery BOOST software overcurrent or BMS overcurrent fault"
+      16: "BatteryCurrentRMSOverRange - Battery current RMS overcurrent"
+      64: "BatteryCurrentOverBMSRangeInOffGrid - Off-grid battery current exceeds BMS limit"
+      101: "PVBoostHardwareOverCurrent - PV BOOST hardware overcurrent"
+      102: "Utility Loss - Grid lost"
+      105: "Backup Overload - Load-side overload"
+      106: "Grid Overvoltage - Grid voltage sample too high"
+      107: "InvCurrOutRangeHW - Inverter hardware or software sampled overcurrent 8 times"
+      108: "PvOverCurrent - PV BOOST software overcurrent"
+      109: "Bus Overvoltage - BUS voltage too high"
+      120: "OffGridVoltageTooHigh - Off-grid output voltage too high"
+      121: "OffGridVoltageTooLow - Off-grid output voltage too low"
+      122: "BusVoltLow - BUS voltage too low"
+      123: "PvVoltLow - PV voltage too low"
+      125: "BatteryVoltageLowInOffGrid - Off-grid mode battery low-voltage shutdown protection"
+      126: "InvHardwareSingle-passCurrent - Inverter hardware single-pass overcurrent triggered"
+      128: "cBusSoftStartFail - Self-check BUS soft start failed"
+      129: "BatteryLossProtectNoPV - No-PV on-grid mode battery disconnect shutdown protection"
+      130: "Grid Backfilling - Grid backfeed"
+      131: "DSPSelfReset - DSP self-reset"
+      132: "cPVStatusChange - PV input state changed"
+      133: "Meter Failure - Meter failure under anti-backflow function"
+      134: "IslandHappen-PassiveMode - Islanding occurred (passive detection)"
+      135: "IslandHappen-ActiveMode - Islanding occurred (active detection)"
+      136: "EMSCommLoss - EMS communication lost"
+      137: "MicroElectricFault - Microelectronic fault"
+      140: "Force2WaitCommand - Received/responded to forced WAIT mode command"
+      141: "Force2StopCommand - Received/responded to forced stop command"
+      142: "Force2OffGridCommand - Received/responded to forced off-grid command"
+      150: "BypassRelayFaultOnGrid - Bypass relay closing fault in on-grid mode"
+      151: "BackupRelayFaultOffGrid - Load relay closing fault in off-grid mode"
+      152: "InvCurrUnbalance - Inverter current imbalance fault"
+      153: "CPLDWarning - CPLD fault"
+      154: "PLLWarning - PLL (phase lock) fault"
+      155: "Bus Unbalance - Bus unbalance"
+      156: "InvOutofControl - Inverter out of control"
+      157: "InvCurrOutRangeSW - Inverter software overcurrent"
+      158: "SoftCtrlShutdown - Restart-SPS command"
+      159: "System False - Re-tracking fault"
+      160: "InvCurrFalse - Inverter current fault"
+      161: "InvPwmFalse - PWM drive abnormal"
+      162: "OffGridPhaseFalse - Phase fault in off-grid mode"
+      163: "ModeFault - Module fault"
+      164: "EmsForceToWait - EMS shutdown fault"
+      165: "EmsStopMode - EMS stop mode"
+      166: "BatteryAbnormalConnect - Battery abnormally connected"
+      167: "BatteryAbnormalDisconnect - Battery abnormally disconnected"
+      168: "BmsCurrOutRangeSW - BMS software overcurrent"
+      169: "ModeFault2(MicroGridFault) - Microgrid fault"
+      170: "DSP-MasterWatchDogFault - Main DSP watchdog fault"
+      171: "NoBoxConnected - BOX not connected"
+      172: "TestTimerOccur - Test timer occurred"
+      173: "GridVFOutRange - Startup self-check: grid voltage/frequency out of limits"
+      174: "BusOverVoltageHW - Bus hardware overvoltage"
+      175: "InvL1OCHW - L1 inverter hardware overcurrent"
+      176: "InvL2OCHW - L2 inverter hardware overcurrent"
+      177: "InvL1constantOCHW - L1 inverter hardware sustained overcurrent"
+      178: "InvL2constantOCHW - L2 inverter hardware sustained overcurrent"
+      179: "Bat1OCHW - Battery 1 hardware overcurrent"
+      180: "Bat2OCHW - Battery 2 hardware overcurrent"
+      181: "Bus Inconsistent - Master/slave bus voltage inconsistent"
+      182: "OpenloopVoltFail - Open-loop self-check output voltage detection abnormal"
+      183: "OpenloopBuslow - Open-loop self-check bus voltage low"
+      184: "RelayCloseChkFail - Relay close-check abnormal"
+      185: "RelayOpenChkFail - Relay open-check abnormal"
+      200: "BatterySoftOverCurrent_S - Battery software overcurrent (slave DSP)"
+      202: "BatteryAbnormalConnect_S - Battery abnormally connected (slave DSP)"
+      203: "BatteryAbnormalDisconnect_S - Battery abnormally disconnected (slave DSP)"
+      204: "SyncFault_S - Slave DSP sync fault"
+      205: "DSP-SlaveWatchDogFault_S - Slave DSP watchdog fault"
+      206: "GridOverVoltAD_S - Grid voltage sample too high (slave DSP)"
+      207: "PvOverCurrAD_S - PV BOOST software overcurrent (slave DSP)"
+      208: "BusOverVoltAD_S - BUS voltage too high (slave DSP)"
+      209: "cBusVoltLow_S - BUS voltage too low (slave DSP)"
+      210: "cBusSoftStartFail_S - Self-check BUS soft start failed (slave DSP)"
+      211: "cPVStatusChange_S - PV input state changed (slave DSP)"
+      212: "MicroElectricFault - Microelectronic fault (slave DSP)"
+      213: "CANCommLoss_S - CAN communication lost (slave DSP)"
+      214: "PVBoostHardwareOverCurrent_S - PV Boost hardware overcurrent (slave DSP)"
+      215: "FwUpdateing_S - Firmware updating (slave DSP)"
+      216: "AirTempProbeFail_MS - Cavity (air) temperature probe abnormal"
+      217: "HtskTempProbeFail_MS - Heatsink temperature probe abnormal"
+      401: "Force2Wait - Forced wait"
+      402: "BMS Fail - BMS abnormal"
+      403: "ParallelCommLoss - Parallel communication abnormal"
+      404: "ParallelCabIDConflict - Parallel CabinetID conflict"
+      405: "ParallelNodeAbnormal - Abnormal number of parallel devices"
+      406: "ParallelExtCTLoss - Parallel external CT/MT not connected"
+      407: "BatteryActive - Battery activating"
+      408: "BatteryActivationFailure - Battery activation failed"
+      409: "OutOverLoad - Output overload"
   safety_country:
     register: 175
     data_type: uint16
@@ -1226,10 +1321,13 @@ NUMBER_DEFINITIONS:
     data_type: uint16
     scan_interval: high
     description: Max Discharge Current
-  charge_to_soc:
+  # SOC limits, straight from the app's SOC Settings page (verified against
+  # modbus_dump_20261203_214959.txt: 25356 = 20, 25362 = 90, 25358 = 6,
+  # 25363 = 95).
+  grid_charge_soc_limit:
     register: 25362
-    enabled_by_default: false
-    icon: mdi:battery-sync-outline
+    enabled_by_default: true
+    icon: mdi:battery-arrow-up-outline
     min: 0
     max: 100
     step: 1
@@ -1237,13 +1335,53 @@ NUMBER_DEFINITIONS:
     scale: 1
     data_type: uint16
     scan_interval: high
-    description: Charge to SoC
+    description: Grid charge SOC limit - charge stops here; app=SOCMaxCharge
+  grid_discharge_soc_limit:
+    register: 25356
+    enabled_by_default: true
+    icon: mdi:battery-arrow-down-outline
+    min: 0
+    max: 100
+    step: 1
+    unit: '%'
+    scale: 1
+    data_type: uint16
+    scan_interval: high
+    description: Grid discharge SOC limit - discharge stops here; app=SOCUnderMin
+  offgrid_charge_soc_limit:
+    register: 25363
+    # No HBC counterpart: integration-only, off by default (enable when your
+    # inverter actually runs off-grid).
+    enabled_by_default: false
+    icon: mdi:battery-arrow-up-outline
+    min: 0
+    max: 100
+    step: 1
+    unit: '%'
+    scale: 1
+    data_type: uint16
+    scan_interval: high
+    description: Off-grid charge SOC limit; app=OfflineSOCMaxCharge
+  offgrid_discharge_soc_limit:
+    register: 25358
+    # No HBC counterpart: integration-only, off by default (enable when your
+    # inverter actually runs off-grid).
+    enabled_by_default: false
+    icon: mdi:battery-arrow-down-outline
+    min: 0
+    max: 100
+    step: 1
+    unit: '%'
+    scale: 1
+    data_type: uint16
+    scan_interval: high
+    description: Off-grid discharge SOC limit; app=OfflineSOCUnderMin
   ems_power_set:
     register: 27512
     enabled_by_default: true
     icon: mdi:battery-charging-outline
     min: 0
-    max: 799
+    max: 980
     step: 1
     unit: W
     scale: 1
@@ -1278,8 +1416,8 @@ NUMBER_DEFINITIONS:
     register: 27517
     enabled_by_default: false
     icon: mdi:battery-charging-high
-    min: -799
-    max: 799
+    min: -980
+    max: 980
     step: 1
     unit: W
     scale: 1
@@ -1326,8 +1464,8 @@ NUMBER_DEFINITIONS:
     register: 27521
     enabled_by_default: false
     icon: mdi:battery-charging-high
-    min: -799
-    max: 799
+    min: -980
+    max: 980
     step: 1
     unit: W
     scale: 1
@@ -1374,8 +1512,8 @@ NUMBER_DEFINITIONS:
     register: 27525
     enabled_by_default: false
     icon: mdi:battery-charging-high
-    min: -799
-    max: 799
+    min: -980
+    max: 980
     step: 1
     unit: W
     scale: 1
@@ -1422,8 +1560,8 @@ NUMBER_DEFINITIONS:
     register: 27529
     enabled_by_default: false
     icon: mdi:battery-charging-high
-    min: -799
-    max: 799
+    min: -980
+    max: 980
     step: 1
     unit: W
     scale: 1

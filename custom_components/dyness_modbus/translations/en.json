@@ -313,7 +313,7 @@
       "ems_power_mode_RO": {
         "name": "EMS Power Mode (RO)",
         "state": {
-          "255": "Stopped",
+          "255": "EmsForceToWait - EMS shutdown fault",
           "1": "Auto",
           "2": "Charge PV",
           "3": "Discharge + PV",
@@ -392,7 +392,7 @@
       "ems_power_mode": {
         "name": "EMS Power Mode",
         "state": {
-          "stopped": "Stopped",
+          "stopped": "EmsForceToWait - EMS shutdown fault",
           "auto": "Auto",
           "charge_pv": "Charge PV",
           "dischg_pv": "Discharge + PV",
@@ -436,9 +436,6 @@
       },
       "max_discharge_current": {
         "name": "Max Discharge Current"
-      },
-      "charge_to_soc": {
-        "name": "Charge to SoC"
       },
       "ems_power_set": {
         "name": "EMS Power Set"
@@ -499,6 +496,18 @@
       },
       "tou_power_4": {
         "name": "TOU Slot 4 Power"
+      },
+      "grid_charge_soc_limit": {
+        "name": "Grid Charge SOC Limit"
+      },
+      "grid_discharge_soc_limit": {
+        "name": "Grid Discharge SOC Limit"
+      },
+      "offgrid_charge_soc_limit": {
+        "name": "Off-Grid Charge SOC Limit"
+      },
+      "offgrid_discharge_soc_limit": {
+        "name": "Off-Grid Discharge SOC Limit"
       }
     },
     "button": {

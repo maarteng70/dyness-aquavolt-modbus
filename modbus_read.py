@@ -103,12 +103,12 @@ def convert_value(registers, data_type):
         return value
     
     elif data_type == "uint32":
-        # Combine two registers (big-endian)
-        return (registers[0] << 16) | registers[1]
+        # Combine two registers: low word at the lower address (protocol v1.15)
+        return (registers[1] << 16) | registers[0]
     
     elif data_type == "int32":
-        # Combine two registers (big-endian) and convert to signed
-        value = (registers[0] << 16) | registers[1]
+        # Combine two registers (low word first) and convert to signed
+        value = (registers[1] << 16) | registers[0]
         if value > 2147483647:
             value -= 4294967296
         return value

@@ -42,13 +42,14 @@ def decode_registers(register: int, regs: list[int], data_type: str = "uint16",
     if data_type == "int32":
         if len(regs) < 2:
             return None
-        val = (regs[0] << 16) | regs[1]
+        # Low word at the lower address (protocol v1.15: 184 E-Total_L / 185 E-Total_H).
+        val = (regs[1] << 16) | regs[0]
         return val - 0x100000000 if val >= 0x80000000 else val
 
     if data_type == "uint32":
         if len(regs) < 2:
             return None
-        return (regs[0] << 16) | regs[1]
+        return (regs[1] << 16) | regs[0]
 
     if data_type == "uint64":
         val = 0
@@ -122,16 +123,21 @@ class TestDecodeRegisters:
             ("int16", [0x8000], -32768),   # sign bit set -> negative
             ("int16", [0xFFFC], -4),
             ("int16", [0xFFFF], -1),
-            # ----- uint32 (unsigned 32-bit, 2 registers, big-endian) -----
-            ("uint32", [0x0000, 0x0001], 1),
-            ("uint32", [0x0001, 0x0002], 65538),
+            # ----- uint32 (unsigned 32-bit, 2 registers, low word first) -----
+            ("uint32", [0x0000, 0x0001], 65536),
+            ("uint32", [0x0001, 0x0002], 131073),
             ("uint32", [0xFFFF, 0xFFFF], 4294967295),
-            # ----- int32 (signed 32-bit, 2 registers, big-endian) -----
-            ("int32", [0x0000, 0x0001], 1),
-            ("int32", [0x0001, 0x0002], 65538),
-            ("int32", [0x7FFF, 0xFFFF], 2147483647),
-            ("int32", [0x8000, 0x0000], -2147483648),  # sign bit set
-            ("int32", [0xFFFF, 0xFFFC], -4),
+            # Real device dump 20261209_225309: reg 184 E-Total_L/H = 0x02EF,0x0000
+            # -> 751 -> 75.1 kWh, matching the EMS "Total Export" reading.
+            ("uint32", [0x02EF, 0x0000], 751),
+            # Same dump: reg 189 E-Total-Buy_L/H -> 1561 -> 156.1 kWh (EMS "Total Import").
+            ("uint32", [0x0619, 0x0000], 1561),
+            # ----- int32 (signed 32-bit, 2 registers, low word first) -----
+            ("int32", [0x0000, 0x0001], 65536),
+            ("int32", [0x0001, 0x0002], 131073),
+            ("int32", [0xFFFF, 0x7FFF], 2147483647),
+            ("int32", [0x0000, 0x8000], -2147483648),  # sign bit set
+            ("int32", [0xFFFC, 0xFFFF], -4),
             ("int32", [0xFFFF, 0xFFFF], -1),
         ],
     )

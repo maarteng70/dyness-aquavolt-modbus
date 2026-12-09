@@ -83,7 +83,9 @@ class DynessModbusClient:
                     len(regs),
                 )
                 return None
-            val = (regs[0] << 16) | regs[1]
+            # The device sends the low word at the lower address (protocol
+            # v1.15: 184 E-Total_L / 185 E-Total_H), so combine low word first.
+            val = (regs[1] << 16) | regs[0]
             return val - 0x100000000 if val >= 0x80000000 else val
 
         if data_type == "uint32":
@@ -95,7 +97,8 @@ class DynessModbusClient:
                     len(regs),
                 )
                 return None
-            return (regs[0] << 16) | regs[1]
+            # Low word first, see the int32 branch above.
+            return (regs[1] << 16) | regs[0]
 
         if data_type == "char":
             byte_array = bytearray()

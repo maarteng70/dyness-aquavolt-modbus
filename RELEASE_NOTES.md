@@ -4,6 +4,37 @@ Newest release first.
 
 ---
 
+## v2026.12.2 — Energy counters
+
+*Prepared release — tag `v2026.12.2` (or `v2026.12.2-pr.1` pre-release).*
+
+### Fixed
+- **32-bit energy counters decode the low word first**, matching protocol v1.15
+  (`184 E-Total_L` / `185 E-Total_H`). `Total Import`
+  (`utility_from_grid_total`, 189/190) and `Total Export`
+  (`utility_to_grid_total`, 184/185) showed values in the hundreds of millions of
+  kWh; the test unit now reads **156.1 kWh** and **75.1 kWh**, exactly what the
+  vendor EMS reports. `Load Energy Total`, `Battery Charge/Discharge Energy
+  Total`, `Hours Total` and every other `uint32`/`int32` register are fixed by
+  the same change.
+- `modbus_read.py` uses the same word order, so manual reads agree with the
+  integration.
+
+### Testing
+- 134 tests pass. `tests/test_decoding.py` pins register 184 = 75.1 kWh and
+  register 189 = 156.1 kWh to dump `modbus_dump_20261209_225309`.
+
+### Breaking
+- **Home Assistant statistics hold the old bogus values.** After upgrading,
+  delete the stale statistics for `sensor.*_utility_to_grid_total`,
+  `sensor.*_utility_from_grid_total`, `sensor.*_load_energy_total`,
+  `sensor.*_battery_charge_energy_total`,
+  `sensor.*_battery_discharge_energy_total` and `sensor.*_pv_energy_total`
+  (Developer Tools → Statistics), or accept a one-time reset spike in the Energy
+  dashboard.
+
+---
+
 ## v2026.12.1 — renamed 255 stop to Ems force wait
 
 *Prepared release — tag `v2026.12.1` (or `v2026.12.1-pr.1` pre-release).*

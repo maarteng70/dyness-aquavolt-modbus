@@ -45,7 +45,7 @@ _mock_module(
     OptionsFlow=MagicMock(),
 )
 _mock_module("homeassistant.core", HomeAssistant=MagicMock())
-_mock_module("modbus_connection", ModbusTcpParams=MagicMock())
+_mock_module("modbus_connection", ModbusTcpParams=MagicMock(), ModbusSerialParams=MagicMock())
 _mock_module("homeassistant.helpers.entity", Entity=MagicMock())
 _mock_module(
     "homeassistant.helpers.update_coordinator", DataUpdateCoordinator=MagicMock()
@@ -56,6 +56,7 @@ _mock_module(
     CONF_NAME="name",
     CONF_PORT="port",
     CONF_UNIT_ID="unit_id",
+    CONF_DEVICE="device",
 )
 _mock_module(
     "homeassistant.helpers.translation",

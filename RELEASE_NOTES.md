@@ -4,6 +4,35 @@ Newest release first.
 
 ---
 
+## v2026.12.3 — Serial RS485 support
+
+*Prepared release — tag `v2026.12.3` (or `v2026.12.3-pr.1` pre-release).*
+
+### Added
+- **Serial RS485 (Modbus RTU) support** — the setup flow now starts with a
+  choice: **Modbus TCP** (unchanged: host / port / unit id) or **Serial RS485**
+  to talk to a USB-to-RS485 adapter on the Home Assistant host. Serial fields:
+  device (`/dev/ttyUSB0`, `/dev/serial/by-id/...` or `COM3`), baud rate, data
+  bits, parity, stop bits and unit id. The Aquavolt defaults are **19200 8N1**
+  (19200 baud, 8 data bits, no parity, 1 stop bit).
+- The connection test reads register 170 over the serial link before the entry
+  is created; a second entry for the same device + unit id is rejected.
+- The options flow's *Connection settings* edits whichever link type the entry
+  uses (host / port / unit for TCP; device / line settings / unit for serial).
+
+### Changed
+- Existing entries have no `connection_type` key and keep working as Modbus
+  TCP — no migration needed.
+- Connection diagnostics now include `connection_type`; for a serial link the
+  `host` / `port` diagnostic fields carry the device path and baud rate.
+
+### Testing
+- 143 tests pass (was 134). `tests/test_serial.py` pins the 19200 8N1 defaults,
+  the legacy-entry-is-TCP rule, serial parameter building, the form defaults
+  and the serial connection probe.
+
+---
+
 ## v2026.12.2 — Energy counters
 
 *Prepared release — tag `v2026.12.2` (or `v2026.12.2-pr.1` pre-release).*

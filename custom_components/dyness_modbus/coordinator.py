@@ -13,7 +13,16 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
-from .const import DEFAULT_SCAN_INTERVALS, DEFAULT_UNIT_ID
+from .const import (
+    CONF_DEVICE,
+    CONF_HOST,
+    CONF_PORT,
+    CONNECTION_SERIAL,
+    CONNECTION_TCP,
+    DEFAULT_SCAN_INTERVALS,
+    DEFAULT_UNIT_ID,
+)
+from .connection import connection_info, is_serial
 
 from .helpers.modbus_client import DynessModbusClient
 from .helpers.readonly import ReadOnlyGuard
@@ -38,13 +47,26 @@ class DynessCoordinator(DataUpdateCoordinator):
         self.hass = hass
         entry_data = entry.data or {}
 
-        self.host = entry_data.get("host")
-        self.port = entry_data.get("port")
-        if self.host is None or self.port is None:
-            raise ValueError(
-                "Config entry is missing required connection data (host/port). "
-                "Please reconfigure the Dyness integration."
-            )
+        # Accept both connection types: Modbus TCP (host/port, the default and
+        # what pre-serial entries have) and Modbus RTU over serial (device/baud).
+        if is_serial(entry_data):
+            self.connection_type = CONNECTION_SERIAL
+            if not entry_data.get(CONF_DEVICE):
+                raise ValueError(
+                    "Config entry is missing the serial device. "
+                    "Please reconfigure the Dyness integration."
+                )
+        else:
+            self.connection_type = CONNECTION_TCP
+            if entry_data.get(CONF_HOST) is None or entry_data.get(CONF_PORT) is None:
+                raise ValueError(
+                    "Config entry is missing required connection data (host/port). "
+                    "Please reconfigure the Dyness integration."
+                )
+
+        # host/port are only used as a label in logs and diagnostics: for a
+        # serial link they hold the device path and the baud rate.
+        self.host, self.port, _ = connection_info(entry_data)
 
         self.message_wait_ms = entry_data.get("message_wait_milliseconds")
         self.unit_id = entry_data.get("unit_id", DEFAULT_UNIT_ID)
@@ -279,6 +301,7 @@ class DynessCoordinator(DataUpdateCoordinator):
         from homeassistant.util.dt import utcnow
         now = utcnow()
         diagnostics = {
+            "connection_type": self.connection_type,
             "host": self.host,
             "port": self.port,
             "consecutive_failures": self._consecutive_failures,

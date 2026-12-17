@@ -45,10 +45,12 @@ The difference with the Dyness open-api/MQTT integration is that this is near-re
 4. Add the integration via **Settings → Devices & Services**
     note: if you add this to a Area "m1"(create this yourself) the sensor names will 
            have the m1 prefix what later is helpful in HBC integration.
-5. Enter the connection details:
-   - IP address of your Modbus TCP gateway device. 
-   - Port (default: 502)
-   - Unit ID / Slave ID (default: 1)
+5. Choose the connection type:
+   - **Modbus TCP**: IP address of your Modbus TCP gateway device, Port (default 502), Unit ID / Slave ID (default 1).
+   - **Serial RS485** (Modbus RTU via a USB-to-RS485 adapter on the Home Assistant host):
+     Serial device (e.g. `/dev/ttyUSB0`, `/dev/serial/by-id/...` or `COM3`),
+     Baud rate (default **19200**), Data bits (**8**), Parity (**N**), Stop bits (**1**), Unit ID (default 1).
+     The Aquavolt serial defaults are 19200 8N1.
 
 optionally: 
 6. - (todo: ) put a dialog.yaml from (todo) to monitor the battery.

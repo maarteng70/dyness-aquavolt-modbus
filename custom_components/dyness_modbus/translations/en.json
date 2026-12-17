@@ -3,12 +3,40 @@
     "step": {
       "user": {
         "title": "Connect to Dyness Aquavolt Modbus",
+        "description": "Choose how Home Assistant reaches the inverter.",
+        "menu_options": {
+          "tcp": "Modbus TCP (Ethernet / Wi-Fi gateway)",
+          "serial": "Serial RS485 (USB-to-RS485 adapter)"
+        }
+      },
+      "tcp": {
+        "title": "Modbus TCP",
         "description": "Enter the Modbus TCP connection details. The device name becomes the entity-id prefix (e.g. 'M1' -> sensor.m1_battery_power).",
         "data": {
           "name": "Device name",
           "host": "IP Address",
           "port": "Port",
           "unit_id": "Unit ID"
+        }
+      },
+      "serial": {
+        "title": "Serial RS485 (Modbus RTU)",
+        "description": "The Dyness Aquavolt defaults to 19200 baud, 8 data bits, no parity, 1 stop bit (19200 8N1). The device name becomes the entity-id prefix.",
+        "data": {
+          "name": "Device name",
+          "device": "Serial device",
+          "baudrate": "Baud rate",
+          "bytesize": "Data bits",
+          "parity": "Parity",
+          "stopbits": "Stop bits",
+          "unit_id": "Unit ID"
+        },
+        "data_description": {
+          "device": "For example /dev/ttyUSB0 (Linux) or COM3 (Windows). For a USB adapter a /dev/serial/by-id/... path survives replugging.",
+          "baudrate": "19200 for the Aquavolt.",
+          "parity": "N = none, E = even, O = odd. The Aquavolt uses N.",
+          "stopbits": "1 for the Aquavolt.",
+          "unit_id": "RS485 address of the inverter (1 by default)."
         }
       }
     },
@@ -19,7 +47,11 @@
       "invalid_host": "Invalid host or IP address",
       "invalid_unit_id": "Invalid Modbus Unit ID (must be 1-255)",
       "unit_id_no_response": "No response from Unit ID. Check if the device uses this Unit ID",
-      "cannot_connect": "Cannot connect to the device"
+      "cannot_connect": "Cannot connect to the device",
+      "invalid_port": "Invalid port (must be 1-65535)",
+      "invalid_device": "Enter the serial device path (e.g. /dev/ttyUSB0 or COM3)",
+      "invalid_baudrate": "Unsupported baud rate",
+      "invalid_serial_settings": "The Aquavolt expects 8 data bits, no parity (N) and 1 stop bit"
     },
     "abort": {
       "already_configured": "This device is already configured"
@@ -53,10 +85,15 @@
       },
       "connection": {
         "title": "Edit connection details",
-        "description": "Change the Modbus TCP host, port and unit ID",
+        "description": "Change the connection details (Modbus TCP or serial RS485)",
         "data": {
           "host": "IP Address",
           "port": "Port",
+          "device": "Serial device",
+          "baudrate": "Baud rate",
+          "bytesize": "Data bits",
+          "parity": "Parity",
+          "stopbits": "Stop bits",
           "unit_id": "Unit ID"
         }
       }

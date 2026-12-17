@@ -10,6 +10,36 @@ DEFAULT_PORT = 502
 DEFAULT_MESSAGE_WAIT_MS = 80  # Default wait time for Modbus messages in milliseconds
 DEFAULT_UNIT_ID = 1  # Default Modbus Unit ID (slave ID), factory default is 01H
 
+# Connection types
+CONNECTION_TCP = "tcp"       # Modbus TCP via Ethernet/WiFi gateway (default)
+CONNECTION_SERIAL = "serial"  # Modbus RTU over RS485, e.g. a USB-to-RS485 adapter
+
+CONF_CONNECTION_TYPE = "connection_type"
+CONF_DEVICE = "device"
+CONF_BAUDRATE = "baudrate"
+CONF_BYTESIZE = "bytesize"
+CONF_PARITY = "parity"
+CONF_STOPBITS = "stopbits"
+
+# Same keys as homeassistant.const, kept here so modules that must not import
+# Home Assistant at module level (tests) can still use them.
+CONF_HOST = "host"
+CONF_PORT = "port"
+CONF_UNIT_ID = "unit_id"
+
+# Serial (RS485) defaults for the Dyness Aquavolt: 19200 baud, 8 data bits,
+# no parity, 1 stop bit (19200 8N1).
+DEFAULT_SERIAL_DEVICE = "/dev/ttyUSB0"
+DEFAULT_BAUDRATE = 19200
+DEFAULT_BYTESIZE = 8
+DEFAULT_PARITY = "N"
+DEFAULT_STOPBITS = 1
+
+BAUDRATES = (1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200)
+BYTESIZES = (7, 8)
+PARITIES = ("N", "E", "O")
+STOPBITS = (1, 2)
+
 # General scan intervals (in seconds)
 DEFAULT_SCAN_INTERVALS = {
     "high": 10,       # fast-changing sensors (power, voltage, current, SOC, state)

@@ -10,9 +10,9 @@ import logging
 from homeassistant.components.modbus import async_get_unit
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from modbus_connection import ModbusTcpParams
 
-from .const import DEFAULT_UNIT_ID, DOMAIN
+from .connection import build_params, unit_id
+from .const import DOMAIN
 from .coordinator import DynessCoordinator
 
 _LOGGER = logging.getLogger(__name__)
@@ -38,8 +38,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         unit = async_get_unit(
             hass,
             entry,
-            ModbusTcpParams(host=entry.data["host"], port=entry.data["port"]),
-            entry.data.get("unit_id", DEFAULT_UNIT_ID),
+            build_params(entry.data),
+            unit_id(entry.data),
         )
         coordinator = DynessCoordinator(hass, entry, unit)
         hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator

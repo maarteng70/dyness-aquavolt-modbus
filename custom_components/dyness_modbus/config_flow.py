@@ -347,17 +347,17 @@ class DynessOptionsFlow(config_entries.OptionsFlow):
         )
 
     async def async_step_connection(self, user_input=None):
-        """Edit the connection details for this entry's connection type."""
-        config = self._config_entry
-        data = config.data or {}
-        if data.get(CONF_CONNECTION_TYPE) == CONNECTION_SERIAL:
-            return await self._async_step_connection_serial(user_input)
-        return await self._async_step_connection_tcp(user_input)
+        """Choose which connection type to configure: TCP or serial RS485."""
+        return self.async_show_menu(
+            step_id="connection",
+            menu_options=["connection_tcp", "connection_serial"],
+        )
 
-    async def _async_step_connection_tcp(self, user_input=None):
+    async def async_step_connection_tcp(self, user_input=None):
         """Configure host, port and unit id."""
         errors = {}
         config = self._config_entry
+        is_tcp_entry = (config.data or {}).get(CONF_CONNECTION_TYPE, CONNECTION_TCP) == CONNECTION_TCP
         defaults = {
             CONF_HOST: config.data.get(CONF_HOST, ""),
             CONF_PORT: config.data.get(CONF_PORT, DEFAULT_PORT),
@@ -383,7 +383,14 @@ class DynessOptionsFlow(config_entries.OptionsFlow):
                 if error:
                     errors["base"] = error
                 else:
-                    new_data = dict(config.data)
+                    # Drop the keys of the other connection type so the entry
+                    # cleanly describes exactly one link.
+                    new_data = {
+                        key: value
+                        for key, value in config.data.items()
+                        if key not in (CONF_DEVICE, CONF_BAUDRATE, CONF_BYTESIZE,
+                                       CONF_PARITY, CONF_STOPBITS)
+                    }
                     new_data[CONF_CONNECTION_TYPE] = CONNECTION_TCP
                     new_data[CONF_HOST] = host
                     new_data[CONF_PORT] = int(port)
@@ -395,7 +402,7 @@ class DynessOptionsFlow(config_entries.OptionsFlow):
                     return await self.async_step_menu()
 
         return self.async_show_form(
-            step_id="connection",
+            step_id="connection_tcp",
             data_schema=self.add_suggested_values_to_schema(
                 SCHEMA_HOST_BASE, defaults
             ),
@@ -403,7 +410,7 @@ class DynessOptionsFlow(config_entries.OptionsFlow):
             last_step=True,
         )
 
-    async def _async_step_connection_serial(self, user_input=None):
+    async def async_step_connection_serial(self, user_input=None):
         """Configure serial device, line settings and unit id."""
         errors = {}
         config = self._config_entry
@@ -449,7 +456,13 @@ class DynessOptionsFlow(config_entries.OptionsFlow):
                 if error:
                     errors["base"] = error
                 else:
-                    new_data = dict(config.data)
+                    # Switching TCP -> serial: drop the TCP keys so the entry
+                    # cleanly describes exactly one link.
+                    new_data = {
+                        key: value
+                        for key, value in config.data.items()
+                        if key not in (CONF_HOST, CONF_PORT)
+                    }
                     new_data.update(
                         {
                             CONF_CONNECTION_TYPE: CONNECTION_SERIAL,
@@ -468,7 +481,7 @@ class DynessOptionsFlow(config_entries.OptionsFlow):
                     return await self.async_step_menu()
 
         return self.async_show_form(
-            step_id="connection",
+            step_id="connection_serial",
             data_schema=self.add_suggested_values_to_schema(
                 SCHEMA_SERIAL_BASE, defaults
             ),

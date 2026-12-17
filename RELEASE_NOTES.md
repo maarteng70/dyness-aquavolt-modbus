@@ -17,8 +17,10 @@ Newest release first.
   (19200 baud, 8 data bits, no parity, 1 stop bit).
 - The connection test reads register 170 over the serial link before the entry
   is created; a second entry for the same device + unit id is rejected.
-- The options flow's *Connection settings* edits whichever link type the entry
-  uses (host / port / unit for TCP; device / line settings / unit for serial).
+- The options flow's *Connection settings* now offers **both** link types — pick
+  *Modbus TCP* or *Serial RS485* — so an existing entry can be switched between
+  them without removing and re-adding it; the stale keys of the other type are
+  dropped.
 
 ### Changed
 - Existing entries have no `connection_type` key and keep working as Modbus

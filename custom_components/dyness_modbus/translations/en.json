@@ -115,6 +115,19 @@
           "device": "For example /dev/ttyUSB0 (Linux) or COM3 (Windows). For a USB adapter a /dev/serial/by-id/... path survives replugging."
         }
       }
+    },
+    "error": {
+      "permission_denied": "Permission denied",
+      "connection_refused": "Connection refused",
+      "timed_out": "Connection timed out",
+      "invalid_host": "Invalid host or IP address",
+      "invalid_unit_id": "Invalid Modbus Unit ID (must be 1-255)",
+      "unit_id_no_response": "No response from Unit ID. Check if the device uses this Unit ID",
+      "cannot_connect": "Cannot connect to the device",
+      "invalid_port": "Invalid port (must be 1-65535)",
+      "invalid_device": "Enter the serial device path (e.g. /dev/ttyUSB0 or COM3)",
+      "invalid_baudrate": "Unsupported baud rate",
+      "invalid_serial_settings": "The Aquavolt expects 8 data bits, no parity (N) and 1 stop bit"
     }
   },
   "entity": {

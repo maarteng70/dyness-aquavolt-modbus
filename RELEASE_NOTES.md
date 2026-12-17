@@ -20,7 +20,9 @@ Newest release first.
 - The options flow's *Connection settings* now offers **both** link types — pick
   *Modbus TCP* or *Serial RS485* — so an existing entry can be switched between
   them without removing and re-adding it; the stale keys of the other type are
-  dropped.
+  dropped. The choices carry their own labels, the serial form pre-selects the
+  19200 8N1 defaults, and options-flow errors use the same messages as the
+  config flow.
 
 ### Changed
 - Existing entries have no `connection_type` key and keep working as Modbus
@@ -29,9 +31,10 @@ Newest release first.
   `host` / `port` diagnostic fields carry the device path and baud rate.
 
 ### Testing
-- 143 tests pass (was 134). `tests/test_serial.py` pins the 19200 8N1 defaults,
-  the legacy-entry-is-TCP rule, serial parameter building, the form defaults
-  and the serial connection probe.
+- 146 tests pass (was 134). 12 new tests in `tests/test_serial.py` pin the
+  19200 8N1 defaults, the legacy-entry-is-TCP rule, serial parameter building,
+  the form dropdown options/defaults, the menu labels and translations,
+  options-flow error labels and the serial connection probe.
 
 ---
 

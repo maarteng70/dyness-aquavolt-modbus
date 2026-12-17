@@ -144,10 +144,68 @@ def test_serial_schema_rejects_bad_parity():
         config_flow.SCHEMA_SERIAL({"device": "/dev/ttyUSB0", "parity": "X"})
 
 
+def test_serial_dropdowns_expose_options_and_default():
+    """HA can only pre-select a dropdown when the validator is a plain vol.In.
+
+    A vol.All(Coerce, In) wrapper hides the options/default from the frontend,
+    which is why 8 / N / 1 showed up empty.
+    """
+    schema = config_flow.SCHEMA_SERIAL_BASE.schema
+    expected = {
+        "baudrate": (config_flow.BAUDRATES, 19200),
+        "bytesize": (config_flow.BYTESIZES, 8),
+        "parity": (config_flow.PARITIES, "N"),
+        "stopbits": (config_flow.STOPBITS, 1),
+    }
+    for key, (values, default) in expected.items():
+        marker = next(m for m in schema if m == key)
+        validator = schema[marker]
+        assert isinstance(validator, vol.In), f"{key} is wrapped: {type(validator)}"
+        assert tuple(validator.container) == tuple(values), key
+        resolved = marker.default() if callable(marker.default) else marker.default
+        assert resolved == default, key
+        assert config_flow.SERIAL_DEFAULTS[key] == default
+
+    assert config_flow.SERIAL_DEFAULTS["device"] == "/dev/ttyUSB0"
+    assert config_flow.SERIAL_DEFAULTS["unit_id"] == 1
+
+
 def test_tcp_schema_unchanged():
     values = config_flow.SCHEMA_USER({"host": "192.168.2.101"})
     assert values["port"] == 502
     assert values["unit_id"] == 1
+
+
+def test_menu_translations_match_flow_steps():
+    """Both menu-choosers have labels for every option they show.
+
+    The config-flow labels live in config.step.user.menu_options; the options
+    flow labels live in options.step.connection.menu_options. If en.json is
+    stale or a key is renamed, the popup shows raw option ids instead of labels.
+    """
+    import json
+
+    en = Path(__file__).resolve().parents[1] / "custom_components" / "dyness_modbus" / "translations" / "en.json"
+    t = json.loads(en.read_text(encoding="utf-8"))
+    assert set(t["config"]["step"]["user"]["menu_options"]) == {"tcp", "serial"}
+    opts = t["options"]["step"]
+    assert set(opts["connection"]["menu_options"]) == {
+        "connection_tcp",
+        "connection_serial",
+    }
+    assert opts["connection"]["menu_options"] == config_flow.OPTIONS_CONNECTION_MENU
+    assert opts["connection_tcp"]["title"]
+    assert opts["connection_serial"]["title"]
+    assert t["options"]["error"] == t["config"]["error"]
+
+
+def test_options_connection_menu_has_inline_labels():
+    """The TCP/serial chooser carries its own labels, independent of en.json."""
+    labels = config_flow.OPTIONS_CONNECTION_MENU
+    assert labels == {
+        "connection_tcp": "Modbus TCP (Ethernet / Wi-Fi gateway)",
+        "connection_serial": "Serial RS485 (USB-to-RS485 adapter)",
+    }
 
 
 async def test_async_test_modbus_connection_passes_serial_params():

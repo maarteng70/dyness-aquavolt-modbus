@@ -57,19 +57,35 @@ SCHEMA_HOST_BASE = vol.Schema(
 SCHEMA_SERIAL_BASE = vol.Schema(
     {
         vol.Required(CONF_DEVICE, default=DEFAULT_SERIAL_DEVICE): str,
-        vol.Optional(CONF_BAUDRATE, default=DEFAULT_BAUDRATE): vol.All(
-            vol.Coerce(int), vol.In(BAUDRATES)
-        ),
-        vol.Optional(CONF_BYTESIZE, default=DEFAULT_BYTESIZE): vol.All(
-            vol.Coerce(int), vol.In(BYTESIZES)
-        ),
+        # Plain vol.In (not vol.All(Coerce, In)): the frontend reads options and
+        # default only from a plain In validator, so 19200 / 8 / N / 1 are
+        # pre-selected in the dropdowns.
+        vol.Optional(CONF_BAUDRATE, default=DEFAULT_BAUDRATE): vol.In(BAUDRATES),
+        vol.Optional(CONF_BYTESIZE, default=DEFAULT_BYTESIZE): vol.In(BYTESIZES),
         vol.Optional(CONF_PARITY, default=DEFAULT_PARITY): vol.In(PARITIES),
-        vol.Optional(CONF_STOPBITS, default=DEFAULT_STOPBITS): vol.All(
-            vol.Coerce(int), vol.In(STOPBITS)
-        ),
+        vol.Optional(CONF_STOPBITS, default=DEFAULT_STOPBITS): vol.In(STOPBITS),
         vol.Optional(CONF_UNIT_ID, default=DEFAULT_UNIT_ID): vol.Coerce(int),
     }
 )
+
+# Labels for the options-flow connection chooser. Passed inline as a mapping
+# (supported by HA's menu step and rendered directly by the frontend) so the
+# two choices never show up blank if the options translations are stale. The
+# same labels live in translations/en.json under options.step.connection.
+OPTIONS_CONNECTION_MENU = {
+    "connection_tcp": "Modbus TCP (Ethernet / Wi-Fi gateway)",
+    "connection_serial": "Serial RS485 (USB-to-RS485 adapter)",
+}
+
+# Pre-selected values for the first time the serial form is shown (19200 8N1).
+SERIAL_DEFAULTS = {
+    CONF_DEVICE: DEFAULT_SERIAL_DEVICE,
+    CONF_BAUDRATE: DEFAULT_BAUDRATE,
+    CONF_BYTESIZE: DEFAULT_BYTESIZE,
+    CONF_PARITY: DEFAULT_PARITY,
+    CONF_STOPBITS: DEFAULT_STOPBITS,
+    CONF_UNIT_ID: DEFAULT_UNIT_ID,
+}
 
 DEFAULT_NAME = "Dyness Aquavolt"
 
@@ -241,7 +257,7 @@ class DynessConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id=CONNECTION_SERIAL,
             data_schema=self.add_suggested_values_to_schema(
-                SCHEMA_SERIAL, user_input or {}
+                SCHEMA_SERIAL, user_input or SERIAL_DEFAULTS
             ),
             errors=errors,
         )
@@ -347,10 +363,14 @@ class DynessOptionsFlow(config_entries.OptionsFlow):
         )
 
     async def async_step_connection(self, user_input=None):
-        """Choose which connection type to configure: TCP or serial RS485."""
+        """Choose which connection type to configure: TCP or serial RS485.
+
+        The mapping carries its own labels so the choices can never render
+        blank if the options translations are stale.
+        """
         return self.async_show_menu(
             step_id="connection",
-            menu_options=["connection_tcp", "connection_serial"],
+            menu_options=OPTIONS_CONNECTION_MENU,
         )
 
     async def async_step_connection_tcp(self, user_input=None):

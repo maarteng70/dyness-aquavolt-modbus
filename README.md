@@ -36,6 +36,8 @@ The difference with the Dyness open-api/MQTT integration is that this is near-re
 
 - Writing battery mode "Stop" will cause the battery to go into EmsForceToWait fault mode. Use Standby, not stop. 
    If it does not return to normal: unplug AC plug. turn green light battery off by holding the button for 5 seconds. Wait at least 5 minutes. Turn battery back on by pressing the button 5 seconds. 
+- Exit mode/ems_power_mode_effective_time has no effect at all. it does not work. 
+- When using TOU blocks, they should be sequential, or the battery goes into "auto"(undefined) mode after a block
 
 ### Installation
 

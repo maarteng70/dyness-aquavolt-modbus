@@ -14,6 +14,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .coordinator import DynessCoordinator
 from .const import DOMAIN, MANUFACTURER, MODEL
+from .helpers.rated_power import resolve_native_limits
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,8 +42,6 @@ class DynessNumber(CoordinatorEntity, NumberEntity):
         self._attr_translation_key = definition["key"]
         self._state = None
         self._register = definition["register"]
-        self._attr_native_min_value = self.definition.get('min', 0)
-        self._attr_native_max_value = self.definition.get('max', 100)
         self._attr_native_step = self.definition.get('step', 1)
         self._scale = definition.get("scale", 1)
         self._unit = definition.get("unit", None)
@@ -68,6 +67,16 @@ class DynessNumber(CoordinatorEntity, NumberEntity):
             return None
         raw_value = data.get(self._key)
         return raw_value * self._scale if raw_value is not None else None
+
+    @property
+    def native_min_value(self) -> float:
+        """Minimum value; follows rated_power when the definition says so."""
+        return resolve_native_limits(self.definition, self.coordinator.data)[0]
+
+    @property
+    def native_max_value(self) -> float:
+        """Maximum value; follows rated_power when the definition says so."""
+        return resolve_native_limits(self.definition, self.coordinator.data)[1]
 
     async def async_set_native_value(self, value: float) -> None:
         refusal = self.coordinator.read_only_guard.refuse(f"number '{self._key}'")

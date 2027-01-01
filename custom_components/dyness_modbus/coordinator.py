@@ -651,6 +651,15 @@ class DynessCoordinator(DataUpdateCoordinator):
             for dep_key in defn.get("dependency_keys", {}).values()
             if dep_key
         }
+        # Number limits that follow another register (e.g. ems_power_set and
+        # tou_power_* follow rated_power) need that source read even if its
+        # sensor is disabled.
+        dependency_keys_set.update(
+            definition[source_key]
+            for definition in self.NUMBER_DEFINITIONS
+            for source_key in ("min_from", "max_from")
+            if definition.get(source_key)
+        )
 
         due_sensors: list[dict] = []
         readable_sensors: list[dict] = []

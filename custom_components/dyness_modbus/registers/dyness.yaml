@@ -1381,7 +1381,12 @@ NUMBER_DEFINITIONS:
     enabled_by_default: true
     icon: mdi:battery-charging-outline
     min: 0
-    max: 980
+    # Default 800 W; once Modbus is running the range follows register 1
+    # (rated_power) when it reports a sensible value (800..3601 W).
+    max: 800
+    max_from: rated_power
+    from_min: 800
+    from_max: 3601
     step: 1
     unit: W
     scale: 1
@@ -1416,8 +1421,15 @@ NUMBER_DEFINITIONS:
     register: 27517
     enabled_by_default: false
     icon: mdi:battery-charging-high
-    min: -980
-    max: 980
+    min: -800
+    max: 800
+    # Signed range follows rated_power (register 1) at the same time as
+    # ems_power_set: -rated_power..+rated_power when sensible (800..3601 W).
+    min_from: rated_power
+    min_from_factor: -1
+    max_from: rated_power
+    from_min: 800
+    from_max: 3601
     step: 1
     unit: W
     scale: 1
@@ -1464,8 +1476,15 @@ NUMBER_DEFINITIONS:
     register: 27521
     enabled_by_default: false
     icon: mdi:battery-charging-high
-    min: -980
-    max: 980
+    min: -800
+    max: 800
+    # Signed range follows rated_power (register 1) at the same time as
+    # ems_power_set: -rated_power..+rated_power when sensible (800..3601 W).
+    min_from: rated_power
+    min_from_factor: -1
+    max_from: rated_power
+    from_min: 800
+    from_max: 3601
     step: 1
     unit: W
     scale: 1
@@ -1512,8 +1531,15 @@ NUMBER_DEFINITIONS:
     register: 27525
     enabled_by_default: false
     icon: mdi:battery-charging-high
-    min: -980
-    max: 980
+    min: -800
+    max: 800
+    # Signed range follows rated_power (register 1) at the same time as
+    # ems_power_set: -rated_power..+rated_power when sensible (800..3601 W).
+    min_from: rated_power
+    min_from_factor: -1
+    max_from: rated_power
+    from_min: 800
+    from_max: 3601
     step: 1
     unit: W
     scale: 1
@@ -1560,8 +1586,15 @@ NUMBER_DEFINITIONS:
     register: 27529
     enabled_by_default: false
     icon: mdi:battery-charging-high
-    min: -980
-    max: 980
+    min: -800
+    max: 800
+    # Signed range follows rated_power (register 1) at the same time as
+    # ems_power_set: -rated_power..+rated_power when sensible (800..3601 W).
+    min_from: rated_power
+    min_from_factor: -1
+    max_from: rated_power
+    from_min: 800
+    from_max: 3601
     step: 1
     unit: W
     scale: 1

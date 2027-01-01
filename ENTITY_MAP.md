@@ -125,22 +125,22 @@ Generated from `custom_components/dyness_modbus/registers/dyness.yaml` and
 | `number.<prefix>_offgrid_discharge_soc_limit` | 25358 | uint16 | % | no | Off-Grid Discharge SOC Limit — Off-grid discharge SOC limit; app=OfflineSOCUnderMin (range 0…100; step 1) |
 | `number.<prefix>_grid_charge_soc_limit` | 25362 | uint16 | % | yes | Grid Charge SOC Limit — Grid charge SOC limit - charge stops here; app=SOCMaxCharge (range 0…100; step 1) |
 | `number.<prefix>_offgrid_charge_soc_limit` | 25363 | uint16 | % | no | Off-Grid Charge SOC Limit — Off-grid charge SOC limit; app=OfflineSOCMaxCharge (range 0…100; step 1) |
-| `number.<prefix>_ems_power_set` | 27512 | uint16 | W | yes | EMS Power Set — EMS Power Set (range 0…980; step 1) |
+| `number.<prefix>_ems_power_set` | 27512 | uint16 | W | yes | EMS Power Set — EMS Power Set (range 0…800; step 1) |
 | `number.<prefix>_tou_start_time_1` | 27515 | uint16 |  | no | TOU Slot 1 Start Time (HHMM) — TOU slot 1 start time (HHMM); app=Time Slot (range 0…2359; step 1) |
 | `number.<prefix>_tou_end_time_1` | 27516 | uint16 |  | no | TOU Slot 1 End Time (HHMM) — TOU slot 1 end time (HHMM); app=Time Slot (range 0…2359; step 1) |
-| `number.<prefix>_tou_power_1` | 27517 | int16 | W | no | TOU Slot 1 Power — TOU slot 1 battery power in W (negative = charge); app=Power (range -980…980; step 1) |
+| `number.<prefix>_tou_power_1` | 27517 | int16 | W | no | TOU Slot 1 Power — TOU slot 1 battery power in W (negative = charge); app=Power (range -800…800; step 1) |
 | `number.<prefix>_tou_work_week_1` | 27518 | uint16 |  | no | TOU Slot 1 Work Week — TOU slot 1 weekday bitmask (0xFF00 / days) (range 0…65535; step 1) |
 | `number.<prefix>_tou_start_time_2` | 27519 | uint16 |  | no | TOU Slot 2 Start Time (HHMM) — TOU slot 2 start time (HHMM); app=Time Slot (range 0…2359; step 1) |
 | `number.<prefix>_tou_end_time_2` | 27520 | uint16 |  | no | TOU Slot 2 End Time (HHMM) — TOU slot 2 end time (HHMM); app=Time Slot (range 0…2359; step 1) |
-| `number.<prefix>_tou_power_2` | 27521 | int16 | W | no | TOU Slot 2 Power — TOU slot 2 battery power in W (negative = charge); app=Power (range -980…980; step 1) |
+| `number.<prefix>_tou_power_2` | 27521 | int16 | W | no | TOU Slot 2 Power — TOU slot 2 battery power in W (negative = charge); app=Power (range -800…800; step 1) |
 | `number.<prefix>_tou_work_week_2` | 27522 | uint16 |  | no | TOU Slot 2 Work Week — TOU slot 2 weekday bitmask (0xFF00 / days) (range 0…65535; step 1) |
 | `number.<prefix>_tou_start_time_3` | 27523 | uint16 |  | no | TOU Slot 3 Start Time (HHMM) — TOU slot 3 start time (HHMM); app=Time Slot (range 0…2359; step 1) |
 | `number.<prefix>_tou_end_time_3` | 27524 | uint16 |  | no | TOU Slot 3 End Time (HHMM) — TOU slot 3 end time (HHMM); app=Time Slot (range 0…2359; step 1) |
-| `number.<prefix>_tou_power_3` | 27525 | int16 | W | no | TOU Slot 3 Power — TOU slot 3 battery power in W (negative = charge); app=Power (range -980…980; step 1) |
+| `number.<prefix>_tou_power_3` | 27525 | int16 | W | no | TOU Slot 3 Power — TOU slot 3 battery power in W (negative = charge); app=Power (range -800…800; step 1) |
 | `number.<prefix>_tou_work_week_3` | 27526 | uint16 |  | no | TOU Slot 3 Work Week — TOU slot 3 weekday bitmask (0xFF00 / days) (range 0…65535; step 1) |
 | `number.<prefix>_tou_start_time_4` | 27527 | uint16 |  | no | TOU Slot 4 Start Time (HHMM) — TOU slot 4 start time (HHMM); app=Time Slot (range 0…2359; step 1) |
 | `number.<prefix>_tou_end_time_4` | 27528 | uint16 |  | no | TOU Slot 4 End Time (HHMM) — TOU slot 4 end time (HHMM); app=Time Slot (range 0…2359; step 1) |
-| `number.<prefix>_tou_power_4` | 27529 | int16 | W | no | TOU Slot 4 Power — TOU slot 4 battery power in W (negative = charge); app=Power (range -980…980; step 1) |
+| `number.<prefix>_tou_power_4` | 27529 | int16 | W | no | TOU Slot 4 Power — TOU slot 4 battery power in W (negative = charge); app=Power (range -800…800; step 1) |
 | `number.<prefix>_tou_work_week_4` | 27530 | uint16 |  | no | TOU Slot 4 Work Week — TOU slot 4 weekday bitmask (0xFF00 / days) (range 0…65535; step 1) |
 | `number.<prefix>_soc_force_charge_start` | 27531 | uint16 | % | no | Force Charge Start SoC — SOC at which forced charging starts (range 0…100; step 1) |
 | `number.<prefix>_soc_force_charge_stop` | 27532 | uint16 | % | no | Force Charge Stop SoC — SOC at which forced charging stops (range 0…100; step 1) |

@@ -4,6 +4,30 @@ Newest release first.
 
 ---
 
+## v2027.01.1 — Rated power limits
+
+*Prepared release — tag `v2027.01.1` (or `v2027.01.1-pr.1` pre-release).*
+
+### Fixed
+- **`EMS Power Set` max and TOU power ranges follow `rated_power`** (register 1)
+  instead of the incorrect fixed 980 W. `number.*_ems_power_set` defaults to
+  **0..800 W** and all four `number.*_tou_power_1..4` slots default to
+  **-800..+800 W**. Once register 1 reports a sensible rated power between
+  **800 and 3601 W** inclusive, all five ranges update at the same moment:
+  EMS Power Set becomes `0..rated_power` and TOU power becomes
+  `-rated_power..+rated_power`. Missing or out-of-range values keep the
+  defaults. `rated_power` is model dependent (800, 820 and 830 W observed on
+  tested units).
+- The `rated_power` source is always read as a coordinator dependency when a
+  dynamic limit uses it, even if its sensor is disabled.
+
+### Testing
+- 157 tests pass (was 146). 11 new tests in `tests/test_rated_power.py` pin the
+  default EMS and TOU ranges, the 800..3601 W validity boundaries, the signed
+  TOU minimum, invalid-value fallback and static limits on other numbers.
+
+---
+
 ## v2026.12.3 — Serial RS485 support
 
 *Prepared release — tag `v2026.12.3` (or `v2026.12.3-pr.1` pre-release).*

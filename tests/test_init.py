@@ -8,6 +8,7 @@ Tests:
 Uses mock_modbus_unit from conftest.py to mock the Modbus TCP client.
 """
 
+import asyncio
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -35,15 +36,34 @@ _mock_module("homeassistant")
 _mock_module("homeassistant.components")
 _mock_module("homeassistant.components.modbus", async_get_unit=MagicMock())
 _mock_module("homeassistant.components.sensor", SensorEntity=MagicMock())
+
+
+class _FakeConfigEntryNotReady(Exception):
+    """Stand-in for Home Assistant's ConfigEntryNotReady."""
+
+
+class _FakeHomeAssistantError(Exception):
+    """Stand-in for Home Assistant's HomeAssistantError."""
+
+
 _mock_module("homeassistant.config_entries", ConfigEntry=MagicMock())
 _mock_module("homeassistant.core", HomeAssistant=MagicMock())
+_mock_module(
+    "homeassistant.exceptions",
+    ConfigEntryNotReady=_FakeConfigEntryNotReady,
+    HomeAssistantError=_FakeHomeAssistantError,
+)
 _mock_module("modbus_connection", ModbusTcpParams=MagicMock(), ModbusSerialParams=MagicMock())
 _mock_module("homeassistant.helpers.entity", Entity=MagicMock())
 _mock_module(
     "homeassistant.helpers.update_coordinator", DataUpdateCoordinator=MagicMock()
 )
 
-from custom_components.dyness_modbus import async_setup_entry, async_unload_entry
+from custom_components.dyness_modbus import (
+    ConfigEntryNotReady,
+    async_setup_entry,
+    async_unload_entry,
+)
 from custom_components.dyness_modbus.coordinator import DynessCoordinator
 
 
@@ -158,4 +178,74 @@ async def test_entities_created_from_registers(hass, config_entry, mock_modbus_u
     assert any(
         s["key"] == "ac_port_power_total" for s in coordinator.SENSOR_DEFINITIONS
     ), "ac_port_power_total sensor should be defined"
+
+
+async def test_setup_propagates_config_entry_not_ready(
+    hass, config_entry, mock_modbus_unit
+):
+    """First-refresh failures must reach Home Assistant so it retries setup."""
+    with patch(
+        "custom_components.dyness_modbus.async_get_unit"
+    ) as mock_get_unit:
+        mock_get_unit.return_value = mock_modbus_unit
+
+        with patch(
+            "custom_components.dyness_modbus.DynessCoordinator"
+        ) as mock_coordinator_class:
+            mock_coordinator = MagicMock()
+            mock_coordinator.async_load_registers = AsyncMock()
+            mock_coordinator.async_config_entry_first_refresh = AsyncMock(
+                side_effect=ConfigEntryNotReady("device offline")
+            )
+            mock_coordinator_class.return_value = mock_coordinator
+
+            with pytest.raises(ConfigEntryNotReady, match="device offline"):
+                await async_setup_entry(hass, config_entry)
+
+
+async def test_setup_times_out_to_config_entry_not_ready(
+    hass, config_entry, mock_modbus_unit
+):
+    """A hung first refresh must not block Home Assistant startup."""
+
+    async def _hang():
+        await asyncio.sleep(10)
+
+    with patch(
+        "custom_components.dyness_modbus.async_get_unit"
+    ) as mock_get_unit:
+        mock_get_unit.return_value = mock_modbus_unit
+
+        with patch(
+            "custom_components.dyness_modbus.DynessCoordinator"
+        ) as mock_coordinator_class:
+            mock_coordinator = MagicMock()
+            mock_coordinator.async_load_registers = AsyncMock()
+            mock_coordinator.async_config_entry_first_refresh = AsyncMock(
+                side_effect=_hang
+            )
+            mock_coordinator_class.return_value = mock_coordinator
+
+            with patch("custom_components.dyness_modbus.FIRST_REFRESH_TIMEOUT", 0.01):
+                with pytest.raises(ConfigEntryNotReady, match="Timed out"):
+                    await async_setup_entry(hass, config_entry)
+
+
+def test_platforms_do_not_update_coordinator_entities_before_add():
+    """update_before_add triggers a Modbus refresh during platform setup."""
+    platform_dir = (
+        Path(__file__).resolve().parents[1]
+        / "custom_components"
+        / "dyness_modbus"
+    )
+    for name in (
+        "sensor.py",
+        "switch.py",
+        "select.py",
+        "button.py",
+        "number.py",
+        "binary_sensor.py",
+    ):
+        source = (platform_dir / name).read_text(encoding="utf-8")
+        assert "update_before_add=True" not in source, name
 

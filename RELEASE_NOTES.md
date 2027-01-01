@@ -4,6 +4,29 @@ Newest release first.
 
 ---
 
+## v2027.01.2 — Fix startup hang
+
+*Prepared release — tag `v2027.01.2` (or `v2027.01.2-pr.1` pre-release).*
+
+### Fixed
+- **Integration no longer blocks Home Assistant startup.** The select platform
+  added its entities with `update_before_add=True`; on a `CoordinatorEntity`
+  that runs `async_update()`, which triggers a full Modbus refresh before
+  platform setup has finished. When the inverter was slow or offline, setup hit
+  Home Assistant's 60 s timeout and the config entry was cancelled. Select
+  entities are now added without an update-before-add refresh.
+- **First refresh is limited to 30 seconds and failures are retried.** A
+  timed-out or failed first poll raises `ConfigEntryNotReady` instead of hanging
+  or marking the entry as permanently failed, so Home Assistant retries the
+  setup in the background.
+
+### Testing
+- 160 tests pass (was 157). 3 new tests cover the startup timeout, propagation
+  of `ConfigEntryNotReady` and the ban on `update_before_add=True` in entity
+  platforms.
+
+---
+
 ## v2027.01.1 — Rated power limits
 
 *Prepared release — tag `v2027.01.1` (or `v2027.01.1-pr.1` pre-release).*

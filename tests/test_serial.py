@@ -39,6 +39,17 @@ _mock_module(
     OptionsFlow=MagicMock(),
 )
 _mock_module("homeassistant.core", HomeAssistant=MagicMock())
+
+
+class _FakeConfigEntryNotReady(Exception):
+    """Stand-in for Home Assistant's ConfigEntryNotReady."""
+
+
+_mock_module(
+    "homeassistant.exceptions",
+    ConfigEntryNotReady=_FakeConfigEntryNotReady,
+    HomeAssistantError=type("HomeAssistantError", (Exception,), {}),
+)
 _mock_module(
     "homeassistant.const",
     CONF_HOST="host",

@@ -57,6 +57,11 @@ _mock_module(
     "homeassistant.config_entries", ConfigEntry=MagicMock()
 )
 _mock_module("homeassistant.core", HomeAssistant=MagicMock())
+_mock_module(
+    "homeassistant.exceptions",
+    ConfigEntryNotReady=type("ConfigEntryNotReady", (Exception,), {}),
+    HomeAssistantError=type("HomeAssistantError", (Exception,), {}),
+)
 _mock_module("modbus_connection", ModbusTcpParams=MagicMock(), ModbusSerialParams=MagicMock())
 _mock_module("homeassistant.helpers.entity", Entity=MagicMock())
 _mock_module(

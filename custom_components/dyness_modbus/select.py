@@ -55,7 +55,10 @@ async def async_setup_entry(
             _LOGGER.exception("Error creating select entity from %r: %s", definition, err)
 
     if entities:
-        async_add_entities(entities, update_before_add=True)
+        # Do not use update_before_add: CoordinatorEntity.async_update()
+        # triggers a full Modbus refresh while the platform is still being set
+        # up, which blocks startup for minutes when the inverter is offline.
+        async_add_entities(entities)
 
 
 class DynessSelect(CoordinatorEntity, SelectEntity):
